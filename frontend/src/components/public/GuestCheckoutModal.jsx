@@ -7,8 +7,10 @@ import {
 import useCartStore from '../../store/cartStore';
 import useCustomerAuthStore from '../../store/customerAuthStore';
 
+const INTERIOR_PROVINCES = ['Córdoba', 'Santa Fe', 'Mendoza', 'Entre Ríos', 'Otras Provincias', 'Tucumán', 'Salta', 'Misiones', 'Corrientes', 'Chaco', 'Santiago del Estero', 'San Juan', 'Jujuy', 'Río Negro', 'Neuquén', 'Formosa', 'San Luis', 'Catamarca', 'La Pampa', 'La Rioja', 'Chubut', 'Santa Cruz', 'Tierra del Fuego'];
+
 const GuestCheckoutModal = () => {
-  const { isCheckoutOpen, closeCheckout, items, clearCart, getSubtotal, getShippingCost } = useCartStore();
+  const { isCheckoutOpen, closeCheckout, items, clearCart, getSubtotal, getShippingCost, getMemberDiscount } = useCartStore();
   const loggedInCustomer = useCustomerAuthStore((state) => state.customer);
 
   const [step, setStep] = useState(1); // 1: Contact & Address, 2: Payment & Delivery, 3: Success
@@ -82,10 +84,16 @@ const GuestCheckoutModal = () => {
 
   const rawSubtotal = getSubtotal();
   const baseShipping = deliveryMethod === 'retiro' ? 0 : getShippingCost();
-  
-  // 10% discount if Bank Transfer
-  const discount = (paymentMethod === 'transferencia') ? Math.round(rawSubtotal * 0.10) : 0;
+
+  // Descuento 5% por sesión activa de miembro
+  const memberDiscount = getMemberDiscount(!!loggedInCustomer);
+
+  // 10% descuento adicional si elige transferencia bancaria
+  const transferDiscount = (paymentMethod === 'transferencia') ? Math.round(rawSubtotal * 0.10) : 0;
+  const discount = memberDiscount + transferDiscount;
   const finalTotal = rawSubtotal + baseShipping - discount;
+
+  const isInteriorProvince = INTERIOR_PROVINCES.includes(customer.province);
 
   const handleInputChange = (e) => {
     setCustomer({ ...customer, [e.target.name]: e.target.value });
@@ -388,6 +396,29 @@ const GuestCheckoutModal = () => {
                     </div>
                   )}
 
+                  {/* Aviso de demora — interior de provincia */}
+                  {deliveryMethod === 'envio' && isInteriorProvince && (
+                    <div style={{
+                      margin: '12px 0 0 0',
+                      padding: '12px 16px',
+                      backgroundColor: '#fffbeb',
+                      border: '1px solid #fde68a',
+                      borderRadius: 'var(--radius-xs)',
+                      fontSize: '12px',
+                      color: '#92400e',
+                      display: 'flex',
+                      gap: '10px',
+                      alignItems: 'flex-start'
+                    }}>
+                      <span style={{ fontSize: '16px', flexShrink: 0 }}>📦</span>
+                      <span>
+                        <strong>Envío al interior del país:</strong> Los envíos fuera de CABA y GBA pueden demorar{' '}
+                        <strong>1 a 2 días hábiles adicionales</strong> según la distancia y la operadora logística.
+                        Te avisaremos por email cuando tu pedido sea despachado.
+                      </span>
+                    </div>
+                  )}
+
                   <div style={styles.stepActions}>
                     <button onClick={handleNextStep} className="btn-accent" style={styles.nextBtn}>
                       <span>Continuar al Pago</span>
@@ -529,7 +560,19 @@ const GuestCheckoutModal = () => {
                     {baseShipping === 0 ? '¡GRATIS!' : `$${baseShipping.toLocaleString('es-AR')}`}
                   </span>
                 </div>
-                {discount > 0 && (
+                {memberDiscount > 0 && (
+                  <div style={{ ...styles.breakdownRow, color: '#16a34a' }}>
+                    <span>Descuento Miembro (5%)</span>
+                    <span>−${memberDiscount.toLocaleString('es-AR')}</span>
+                  </div>
+                )}
+                {discount > 0 && transferDiscount > 0 && (
+                  <div style={{ ...styles.breakdownRow, color: 'var(--color-accent-alert)' }}>
+                    <span>Descuento Transferencia (10%)</span>
+                    <span>−${transferDiscount.toLocaleString('es-AR')}</span>
+                  </div>
+                )}
+                {discount > 0 && transferDiscount === 0 && (
                   <div style={{ ...styles.breakdownRow, color: 'var(--color-accent-alert)' }}>
                     <span>Descuento Transferencia (10%)</span>
                     <span>-${discount.toLocaleString('es-AR')}</span>

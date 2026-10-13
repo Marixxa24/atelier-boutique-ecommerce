@@ -8,7 +8,11 @@
     "dev": "nodemon server.js",
     "seed": "node seed.js"
   },
-  "keywords": ["ecommerce", "boutique", "mern"],
+  "keywords": [
+    "ecommerce",
+    "boutique",
+    "mern"
+  ],
   "author": "Atelier",
   "license": "ISC",
   "type": "commonjs",
@@ -17,8 +21,11 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.0",
+    "google-auth-library": "^11.0.2",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.9.4"
+    "mongoose": "^9.9.4",
+    "nodemailer": "^10.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"

@@ -16,6 +16,13 @@ const customerSchema = new mongoose.Schema({
     city: { type: String },
     province: { type: String }
   },
+  isVerified: { type: Boolean, default: false },
+  verificationCode: { type: String },
+  verificationExpires: { type: Date },
+  // Recuperación de contraseña
+  resetPasswordCode: { type: String },
+  resetPasswordExpires: { type: Date },
+  loginDiscountUsed: { type: Boolean, default: false },
   ordersCount: { type: Number, default: 0 },
   totalSpent: { type: Number, default: 0 },
   lastLogin: { type: Date, default: Date.now }

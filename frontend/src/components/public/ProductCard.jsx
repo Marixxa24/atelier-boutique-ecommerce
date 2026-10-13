@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { FiShoppingBag, FiCheck, FiTag } from 'react-icons/fi';
 import useCartStore from '../../store/cartStore';
 
@@ -68,65 +69,74 @@ const ProductCard = ({ product }) => {
 
   return (
     <article className="product-card">
-      {/* 3:4 Vertical Image Container */}
-      <div className="product-image-container">
-        <img
-          src={imageSrc}
-          alt={product.name}
-          className="product-image"
-          loading="lazy"
-        />
+      {/* 3:4 Vertical Image Container — clickable to product detail */}
+      <Link
+        to={`/producto/${product._id}`}
+        style={{ display: 'block', textDecoration: 'none' }}
+        tabIndex={-1}
+        aria-label={`Ver detalle de ${product.name}`}
+      >
+        <div className="product-image-container">
+          <img
+            src={imageSrc}
+            alt={product.name}
+            className="product-image"
+            loading="lazy"
+          />
 
-        {/* Dynamic Stock Badge */}
-        <div style={styles.badgeWrapper}>
-          {renderStockBadge()}
-        </div>
-
-        {/* Promo / Discount Badge */}
-        {product.isPromo && (
-          <div style={styles.promoBadgeWrapper}>
-            <span style={styles.promoBadge}>
-              <FiTag size={10} style={{ marginRight: '3px' }} />
-              {product.promoBadge || `${product.discountPercent}% OFF`}
-            </span>
+          {/* Dynamic Stock Badge */}
+          <div style={styles.badgeWrapper}>
+            {renderStockBadge()}
           </div>
-        )}
 
-        {/* Sliding Hover Action */}
-        <div className="product-overlay-action">
-          <button
-            onClick={handleAddToCart}
-            disabled={currentVariantStock <= 0}
-            className={currentVariantStock > 0 ? "btn-accent" : "btn-primary"}
-            style={{ width: '100%', padding: '12px 18px', fontSize: '13px' }}
-          >
-            {isAddedAnimation ? (
-              <>
-                <FiCheck style={{ fontSize: '16px' }} />
-                <span>¡Agregado a la Bolsa!</span>
-              </>
-            ) : currentVariantStock > 0 ? (
-              <>
-                <FiShoppingBag style={{ fontSize: '16px' }} />
-                <span>Agregar a la Bolsa</span>
-              </>
-            ) : (
-              <span>Sin Stock en Talle {selectedSize}</span>
-            )}
-          </button>
+          {/* Promo / Discount Badge */}
+          {product.isPromo && (
+            <div style={styles.promoBadgeWrapper}>
+              <span style={styles.promoBadge}>
+                <FiTag size={10} style={{ marginRight: '3px' }} />
+                {product.promoBadge || `${product.discountPercent}% OFF`}
+              </span>
+            </div>
+          )}
+
+          {/* Sliding Hover Action */}
+          <div className="product-overlay-action">
+            <button
+              onClick={(e) => { e.preventDefault(); handleAddToCart(); }}
+              disabled={currentVariantStock <= 0}
+              className={currentVariantStock > 0 ? "btn-accent" : "btn-primary"}
+              style={{ width: '100%', padding: '12px 18px', fontSize: '13px' }}
+            >
+              {isAddedAnimation ? (
+                <>
+                  <FiCheck style={{ fontSize: '16px' }} />
+                  <span>¡Agregado a la Bolsa!</span>
+                </>
+              ) : currentVariantStock > 0 ? (
+                <>
+                  <FiShoppingBag style={{ fontSize: '16px' }} />
+                  <span>Agregar a la Bolsa</span>
+                </>
+              ) : (
+                <span>Sin Stock en Talle {selectedSize}</span>
+              )}
+            </button>
+          </div>
         </div>
-      </div>
+      </Link>
 
       {/* Info & Selectors */}
       <div style={styles.cardDetails}>
-        {/* Category & SKU */}
+        {/* Category & SKU — also links to detail */}
         <div style={styles.metaRow}>
           <span style={styles.category}>{product.category}</span>
           <span style={styles.sku}>{product.sku}</span>
         </div>
 
-        {/* Product Title */}
-        <h3 style={styles.title}>{product.name}</h3>
+        {/* Product Title — clickable */}
+        <Link to={`/producto/${product._id}`} style={{ textDecoration: 'none' }}>
+          <h3 style={{ ...styles.title, cursor: 'pointer' }}>{product.name}</h3>
+        </Link>
 
         {/* Price Row (With Compare At Strikethrough if Promo) */}
         <div style={styles.priceRow}>

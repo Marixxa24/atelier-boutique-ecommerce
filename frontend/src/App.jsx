@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import useSettingsStore from './store/settingsStore';
 
 // Public Views
 import PublicLayout from './components/public/PublicLayout';
 import Home from './pages/public/Home';
 import Catalog from './pages/public/Catalog';
+import CartPage from './pages/public/CartPage';
+import ProductDetailPage from './pages/public/ProductDetailPage';
 
 // Admin Views
 import AdminLayout from './components/admin/AdminLayout';
@@ -16,6 +19,12 @@ import AdminCustomers from './pages/admin/AdminCustomers';
 import AdminSettings from './pages/admin/AdminSettings';
 
 function App() {
+  const fetchSettings = useSettingsStore((s) => s.fetchSettings);
+
+  // Cargar configuración de tienda al iniciar la app
+  useEffect(() => {
+    fetchSettings();
+  }, []);
   return (
     <Router>
       <Routes>
@@ -23,6 +32,8 @@ function App() {
         <Route path="/" element={<PublicLayout />}>
           <Route index element={<Home />} />
           <Route path="catalogo" element={<Catalog />} />
+          <Route path="carrito" element={<CartPage />} />
+          <Route path="producto/:id" element={<ProductDetailPage />} />
         </Route>
 
         {/* Acceso Administrador */}

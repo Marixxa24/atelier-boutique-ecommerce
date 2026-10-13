@@ -1,9 +1,10 @@
 import { create } from 'zustand';
+import useSettingsStore from './settingsStore';
 
 const useCartStore = create((set, get) => ({
   isOpen: false,
   isCheckoutOpen: false,
-  items: JSON.parse(localStorage.getItem('atelier_cart') || '[]'),
+  items: JSON.parse(sessionStorage.getItem('atelier_cart') || '[]'),
   lastOrder: null,
 
   // UI Toggles
@@ -30,8 +31,8 @@ const useCartStore = create((set, get) => ({
       newItems = [...items, item];
     }
 
-    localStorage.setItem('atelier_cart', JSON.stringify(newItems));
-    set({ items: newItems, isOpen: true });
+    sessionStorage.setItem('atelier_cart', JSON.stringify(newItems));
+    set({ items: newItems });
   },
 
   removeItem: (product, color, size) => {
@@ -39,7 +40,7 @@ const useCartStore = create((set, get) => ({
     const newItems = items.filter(
       (i) => !(i.product === product && i.color === color && i.size === size)
     );
-    localStorage.setItem('atelier_cart', JSON.stringify(newItems));
+    sessionStorage.setItem('atelier_cart', JSON.stringify(newItems));
     set({ items: newItems });
   },
 
@@ -54,18 +55,18 @@ const useCartStore = create((set, get) => ({
         ? { ...i, quantity: qty }
         : i
     );
-    localStorage.setItem('atelier_cart', JSON.stringify(newItems));
+    sessionStorage.setItem('atelier_cart', JSON.stringify(newItems));
     set({ items: newItems });
   },
 
   clearCart: () => {
-    localStorage.removeItem('atelier_cart');
+    sessionStorage.removeItem('atelier_cart');
     set({ items: [] });
   },
 
   setLastOrder: (order) => set({ lastOrder: order }),
 
-  // Computations
+  // Computations — usan settingsStore para valores dinámicos
   getSubtotal: () => {
     const { items } = get();
     return items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -74,17 +75,35 @@ const useCartStore = create((set, get) => ({
   getShippingCost: () => {
     const subtotal = get().getSubtotal();
     if (subtotal === 0) return 0;
-    return subtotal >= 50000 ? 0 : 3500;
+    const { freeShippingThreshold, flatShippingCost } = useSettingsStore.getState();
+    return subtotal >= freeShippingThreshold ? 0 : flatShippingCost;
   },
 
   getMissingForFreeShipping: () => {
     const subtotal = get().getSubtotal();
-    return Math.max(0, 50000 - subtotal);
+    const { freeShippingThreshold } = useSettingsStore.getState();
+    return Math.max(0, freeShippingThreshold - subtotal);
   },
 
   getTotalItemsCount: () => {
     const { items } = get();
     return items.reduce((sum, item) => sum + item.quantity, 0);
+  },
+
+  /**
+   * Descuento de bienvenida del 5% — solo se aplica si:
+   * 1. El usuario está logeado
+   * 2. loginDiscountUsed === false (nunca lo usó antes)
+   * discountJustApplied se activa en la sesión actual cuando acaba de logearse por primera vez.
+   */
+  getMemberDiscount: (isLoggedIn, loginDiscountUsed) => {
+    // Si no está logeado → sin descuento
+    if (!isLoggedIn) return 0;
+    // Si ya usó el descuento en un login anterior → sin descuento
+    if (loginDiscountUsed) return 0;
+    const subtotal = get().getSubtotal();
+    const { loginDiscountPercent } = useSettingsStore.getState();
+    return Math.round(subtotal * (loginDiscountPercent / 100));
   }
 }));
 

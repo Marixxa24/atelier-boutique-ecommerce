@@ -1,0 +1,460 @@
+import React, { useState, useEffect, useCallback } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import {
+  FiShoppingBag, FiCheck, FiHeart, FiTag,
+  FiTruck, FiRefreshCw, FiShield, FiZoomIn, FiX,
+  FiChevronDown, FiChevronUp
+} from 'react-icons/fi';
+import useCartStore from '../../store/cartStore';
+
+const API_BASE = 'http://localhost:5000/api';
+const SIZES_LIST = ['XS', 'S', 'M', 'L', 'XL'];
+
+// ─── Lightbox ────────────────────────────────────────────────
+const Lightbox = ({ images, activeIdx, onClose, onNav }) => (
+  <div
+    className="fixed inset-0 bg-[#140C08]/90 z-[2000] flex flex-col items-center justify-center backdrop-blur-sm"
+    onClick={onClose}
+    role="dialog"
+    aria-modal="true"
+  >
+    <button onClick={onClose} className="absolute top-6 right-8 text-white p-2 hover:opacity-75 transition-opacity">
+      <FiX size={28} />
+    </button>
+    <div className="max-w-[90vw] max-h-[85vh]" onClick={(e) => e.stopPropagation()}>
+      <img src={images[activeIdx]} alt="Vista ampliada" className="max-w-full max-h-[85vh] object-contain rounded-md shadow-2xl" />
+    </div>
+    {images.length > 1 && (
+      <div className="flex gap-2 mt-5">
+        {images.map((_, i) => (
+          <button
+            key={i}
+            onClick={(e) => { e.stopPropagation(); onNav(i); }}
+            className={`w-2 h-2 rounded-full transition-opacity ${i === activeIdx ? 'bg-white opacity-100' : 'bg-white opacity-40'}`}
+            aria-label={`Imagen ${i + 1}`}
+          />
+        ))}
+      </div>
+    )}
+  </div>
+);
+
+// ─── Accordion ───────────────────────────────────────────────
+const Accordion = ({ title, children, defaultOpen = false }) => {
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  return (
+    <div className="border-b border-[#EBE0D6]">
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        className="flex justify-between items-center w-full py-4 text-left font-sans text-sm font-semibold text-[#382923] uppercase tracking-widest hover:text-[#7D6E65] transition-colors"
+      >
+        {title}
+        {isOpen ? <FiChevronUp size={16} /> : <FiChevronDown size={16} />}
+      </button>
+      <div className={`overflow-hidden transition-all duration-300 ${isOpen ? 'max-h-96 pb-4' : 'max-h-0'}`}>
+        <div className="text-sm text-[#7D6E65] leading-relaxed font-sans">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Related Card ────────────────────────────────────────────
+const RelatedCard = ({ product }) => (
+  <Link to={`/producto/${product._id}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="group text-[#382923]">
+    <div className="relative aspect-[3/4] bg-[#F6EFE9] overflow-hidden rounded-md mb-4 shadow-sm">
+      <img
+        src={product.images?.[0] || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80'}
+        alt={product.name}
+        loading="lazy"
+        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      {product.isPromo && (
+        <span className="absolute top-3 left-3 bg-[#382923] text-white text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded">
+          {product.promoBadge || 'LOOKBOOK'}
+        </span>
+      )}
+    </div>
+    <div className="flex flex-col gap-1">
+      <h4 className="font-serif text-lg font-medium leading-tight group-hover:opacity-80 transition-opacity">{product.name}</h4>
+      <div className="flex items-baseline gap-2">
+        {product.isPromo && product.compareAtPrice > product.price ? (
+          <>
+            <span className="font-sans font-bold">${product.price?.toLocaleString('es-AR')}</span>
+            <span className="font-sans text-sm text-[#7D6E65] line-through">${product.compareAtPrice?.toLocaleString('es-AR')}</span>
+          </>
+        ) : (
+          <span className="font-sans font-semibold">${product.price?.toLocaleString('es-AR')}</span>
+        )}
+      </div>
+    </div>
+  </Link>
+);
+
+// ─── Main Page ───────────────────────────────────────────────
+const ProductDetailPage = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const addItem = useCartStore((s) => s.addItem);
+
+  const [product, setProduct] = useState(null);
+  const [related, setRelated] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [activeImg, setActiveImg] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
+  const [selectedSize, setSelectedSize] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const [addedAnim, setAddedAnim] = useState(false);
+  const [sizeError, setSizeError] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
+
+  const fetchProduct = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [prodRes, relRes] = await Promise.all([
+        fetch(`${API_BASE}/products/${id}`),
+        fetch(`${API_BASE}/products/${id}/related`)
+      ]);
+
+      if (!prodRes.ok) {
+        if (prodRes.status === 404) navigate('/catalogo', { replace: true });
+        throw new Error('Producto no encontrado');
+      }
+
+      const prodData = await prodRes.json();
+      const relData = relRes.ok ? await relRes.json() : [];
+
+      setProduct(prodData);
+      setRelated(relData);
+      setSelectedColorIdx(0);
+      setActiveImg(0);
+      setQuantity(1);
+
+      const firstColor = prodData.inventory?.[0];
+      if (firstColor) {
+        const firstAvailable = SIZES_LIST.find((s) => (firstColor.sizes?.[s] || 0) > 0) || '';
+        setSelectedSize(firstAvailable);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, [id, navigate]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    fetchProduct();
+  }, [fetchProduct]);
+
+  if (loading) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FBF8F3]">
+        <div className="w-10 h-10 rounded-full border-4 border-[#EBE0D6] border-t-[#382923] animate-spin mb-4" />
+        <p className="text-[#7D6E65] font-sans">Cargando la colección...</p>
+      </div>
+    );
+  }
+
+  if (error || !product) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FBF8F3] text-center p-10">
+        <h2 className="font-serif text-3xl font-semibold text-[#382923] mb-4">Pieza no encontrada</h2>
+        <Link to="/catalogo" className="bg-[#382923] text-white px-6 py-3 uppercase tracking-widest text-xs font-semibold rounded-full hover:bg-[#261C18] transition-colors">
+          Volver al Catálogo
+        </Link>
+      </div>
+    );
+  }
+
+  const currentColor = product.inventory?.[selectedColorIdx] || { color: 'Único', hex: '#382923', sizes: {} };
+  const images = product.images?.length > 0 ? product.images : [
+    'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80'
+  ];
+  const currentStock = selectedSize ? (currentColor.sizes?.[selectedSize] || 0) : 0;
+  
+  const handleColorChange = (idx) => {
+    setSelectedColorIdx(idx);
+    const nc = product.inventory?.[idx];
+    if (nc) {
+      const avail = SIZES_LIST.find((sz) => (nc.sizes?.[sz] || 0) > 0) || '';
+      setSelectedSize(avail);
+    }
+    setSizeError(false);
+    setActiveImg(0);
+    setQuantity(1);
+  };
+
+  const handleAddToCart = () => {
+    if (!selectedSize) { setSizeError(true); return; }
+    if (currentStock <= 0) return;
+
+    addItem({
+      product: product._id,
+      name: product.name,
+      color: currentColor.color,
+      size: selectedSize,
+      quantity: quantity,
+      price: product.price,
+      image: images[0]
+    });
+
+    setAddedAnim(true);
+    setTimeout(() => setAddedAnim(false), 2000);
+  };
+
+  return (
+    <>
+      {lightboxOpen && (
+        <Lightbox images={images} activeIdx={activeImg} onClose={() => setLightboxOpen(false)} onNav={setActiveImg} />
+      )}
+
+      <div className="bg-[#FBF8F3] min-h-screen text-[#382923] font-sans pb-20">
+        
+        {/* Breadcrumb */}
+        <div className="max-w-7xl mx-auto px-6 py-8">
+          <nav className="text-[11px] tracking-widest text-[#7D6E65] uppercase flex items-center gap-2">
+            <Link to="/" className="hover:text-[#382923] transition-colors">Inicio</Link>
+            <span>/</span>
+            <Link to="/catalogo" className="hover:text-[#382923] transition-colors">Colección</Link>
+            <span>/</span>
+            <Link to={`/catalogo?categoria=${product.category}`} className="hover:text-[#382923] transition-colors">{product.category}</Link>
+            <span>/</span>
+            <span className="text-[#382923] font-semibold">{product.name}</span>
+          </nav>
+        </div>
+
+        {/* Main Grid */}
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          
+          {/* ── LEFT: Gallery ── */}
+          <div className="lg:col-span-7 flex flex-col md:flex-row gap-4 lg:sticky lg:top-24">
+            
+            {/* Thumbnails */}
+            {images.length > 1 && (
+              <div className="flex md:flex-col gap-3 overflow-auto md:w-20 order-2 md:order-1 flex-shrink-0">
+                {images.map((img, i) => (
+                  <button
+                    key={i}
+                    onClick={() => setActiveImg(i)}
+                    className={`relative w-16 h-20 md:w-20 md:h-24 flex-shrink-0 rounded-md overflow-hidden border-2 transition-all ${i === activeImg ? 'border-[#382923]' : 'border-transparent opacity-60 hover:opacity-100'}`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Main Image */}
+            <div className="relative flex-1 aspect-[4/5] bg-[#F6EFE9] rounded-2xl overflow-hidden shadow-sm order-1 md:order-2 group">
+              <img
+                src={images[activeImg]}
+                alt={`${product.name} — ${currentColor.color}`}
+                className="w-full h-full object-cover transition-opacity duration-300"
+              />
+              
+              {/* Badges */}
+              <div className="absolute top-4 left-4 flex flex-col gap-2">
+                <span className="bg-[#382923] text-white text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full shadow-lg">
+                  EDICIÓN LIMITADA
+                </span>
+                <span className="bg-white/90 backdrop-blur-sm text-[#382923] text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full shadow-sm">
+                  100% LINO ORGÁNICO
+                </span>
+              </div>
+
+              {/* Zoom BTN */}
+              <button
+                onClick={() => setLightboxOpen(true)}
+                className="absolute bottom-5 right-5 w-10 h-10 bg-white/70 backdrop-blur-md text-[#382923] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-white"
+                aria-label="Pantalla completa"
+              >
+                <FiZoomIn size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* ── RIGHT: Info Panel ── */}
+          <div className="lg:col-span-5 flex flex-col pt-2 lg:pt-0">
+            <span className="text-xs uppercase tracking-widest text-[#7D6E65] font-semibold mb-2">CÁPSULA SOSTENIBLE Nº 04</span>
+            <div className="flex items-center gap-2 mb-4 text-[13px] text-[#7D6E65]">
+              <span className="text-[#382923]">★ 4.9</span> <span>(12 reseñas)</span>
+            </div>
+            
+            <h1 className="font-serif text-3xl md:text-4xl text-[#382923] font-semibold leading-tight mb-4">{product.name}</h1>
+            
+            <div className="flex items-baseline gap-3 mb-1">
+              {product.isPromo && product.compareAtPrice > product.price ? (
+                <>
+                  <span className="font-sans text-2xl font-bold text-[#382923]">${product.price?.toLocaleString('es-AR')} USD</span>
+                  <span className="font-sans text-lg text-[#7D6E65] line-through">${product.compareAtPrice?.toLocaleString('es-AR')} USD</span>
+                </>
+              ) : (
+                <span className="font-sans text-2xl font-bold text-[#382923]">${product.price?.toLocaleString('es-AR')} USD</span>
+              )}
+            </div>
+            <p className="text-xs text-[#7D6E65] mb-6">Impuestos incluidos</p>
+
+            <p className="text-[15px] leading-relaxed text-[#7D6E65] italic mb-8">
+              {product.description || 'Una pieza versátil con caída sublime, diseñada meticulosamente para elevar tus esenciales del día a día.'}
+            </p>
+
+            {/* Colors */}
+            {product.inventory?.length > 0 && (
+              <div className="mb-8">
+                <div className="text-[11px] uppercase tracking-widest font-semibold text-[#7D6E65] mb-3">
+                  COLOR: <span className="text-[#382923]">{currentColor.color}</span>
+                </div>
+                <div className="flex gap-3">
+                  {product.inventory.map((inv, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => handleColorChange(idx)}
+                      title={inv.color}
+                      className={`w-7 h-7 rounded-full border-2 transition-transform ${idx === selectedColorIdx ? 'border-[#382923] scale-110' : 'border-transparent hover:scale-105 shadow-sm'}`}
+                      style={{ backgroundColor: inv.hex || '#EBE0D6' }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Sizes */}
+            <div className="mb-8">
+              <div className="flex justify-between items-center mb-3 text-[11px] uppercase tracking-widest font-semibold">
+                <span className="text-[#7D6E65]">TALLE: <span className="text-[#382923]">{selectedSize || 'SELECCIONAR'}</span></span>
+                <button className="text-[#7D6E65] hover:text-[#382923] underline underline-offset-4 decoration-[#EBE0D6]">Guía de Talles</button>
+              </div>
+              <div className="flex gap-2 flex-wrap mb-2">
+                {SIZES_LIST.map((size) => {
+                  const stock = currentColor.sizes?.[size] || 0;
+                  const isOut = stock === 0;
+                  return (
+                    <button
+                      key={size}
+                      onClick={() => { if(!isOut) { setSelectedSize(size); setSizeError(false); setQuantity(1); } }}
+                      disabled={isOut}
+                      className={`h-11 px-5 border rounded-full text-xs font-bold transition-all
+                        ${selectedSize === size 
+                          ? 'bg-[#382923] text-white border-[#382923]' 
+                          : isOut 
+                            ? 'bg-transparent text-[#A89B92] border-[#EBE0D6] opacity-50 cursor-not-allowed line-through' 
+                            : 'bg-transparent text-[#382923] border-[#EBE0D6] hover:border-[#382923]'}`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[12px] text-[#7D6E65] italic">Calce holgado y relajado. Recomendamos tu talle habitual.</p>
+              {sizeError && <p className="text-red-700 text-xs mt-2 font-semibold">Por favor seleccioná un talle.</p>}
+            </div>
+
+            {/* CTA Row */}
+            <div className="flex gap-3 mb-8">
+              {/* Qty */}
+              <div className="flex items-center justify-between border border-[#EBE0D6] rounded-full h-14 px-4 min-w-[120px]">
+                <button 
+                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                  className="text-[#7D6E65] hover:text-[#382923] p-1"
+                >-</button>
+                <span className="font-semibold text-sm">{quantity}</span>
+                <button 
+                  onClick={() => setQuantity(Math.min(currentStock, quantity + 1))}
+                  className="text-[#7D6E65] hover:text-[#382923] p-1"
+                >+</button>
+              </div>
+
+              {/* Add to Bag */}
+              <button
+                onClick={handleAddToCart}
+                disabled={!selectedSize || currentStock <= 0}
+                className={`flex-1 h-14 rounded-full uppercase tracking-widest text-xs font-bold transition-all flex justify-center items-center gap-2
+                  ${!selectedSize || currentStock <= 0 ? 'bg-[#EBE0D6] text-[#A89B92] cursor-not-allowed' : 'bg-[#382923] text-white hover:bg-[#261C18] shadow-md hover:shadow-lg'}`}
+              >
+                {addedAnim ? <><FiCheck size={16}/> AGREGADO</> : 'AGREGAR A LA BOLSA'}
+              </button>
+
+              {/* Fav */}
+              <button 
+                onClick={() => setIsFavorite(!isFavorite)}
+                className={`w-14 h-14 rounded-full border flex items-center justify-center transition-colors
+                  ${isFavorite ? 'bg-[#F2C4CE] border-[#F2C4CE] text-[#B81D24]' : 'border-[#EBE0D6] text-[#7D6E65] hover:border-[#382923] hover:text-[#382923]'}`}
+              >
+                <FiHeart size={20} className={isFavorite ? 'fill-current' : ''} />
+              </button>
+            </div>
+
+            {/* Trust Benefits */}
+            <ul className="flex flex-col gap-3 text-[13px] text-[#7D6E65] mb-8 bg-[#F6EFE9] p-5 rounded-2xl">
+              <li className="flex items-center gap-3"><FiTruck size={18} className="text-[#382923]" /> Envío de cortesía en órdenes seleccionadas.</li>
+              <li className="flex items-center gap-3"><FiRefreshCw size={18} className="text-[#382923]" /> 30 días para cambios y devoluciones sin costo.</li>
+              <li className="flex items-center gap-3"><FiShield size={18} className="text-[#382923]" /> Empaque compostable e hilo de confección orgánico.</li>
+            </ul>
+
+            {/* Accordions */}
+            <div className="border-t border-[#EBE0D6]">
+              <Accordion title="DESCRIPCIÓN & CALCE" defaultOpen={true}>
+                Un diseño atemporal estructurado con fibras naturales que aseguran transpirabilidad y movimiento fluido. Ideal para layering durante transiciones estacionales.
+              </Accordion>
+              <Accordion title="MATERIALES & CUIDADO">
+                Confeccionado en 100% Lino Orgánico certificado. Lavar a mano con agua fría o limpieza en seco delicada. No utilizar secadora. Planchar a temperatura baja del revés.
+              </Accordion>
+              <Accordion title="TRAZABILIDAD & ARTESANÍA">
+                Tejido originario de Normandía, Francia. Confeccionado de manera ética por artesanos en Buenos Aires, respetando prácticas de comercio justo y reduciendo la huella de carbono.
+              </Accordion>
+            </div>
+
+          </div>
+        </div>
+
+        {/* ── Central Section: Fabric Manifesto ── */}
+        <section className="max-w-7xl mx-auto px-6 mt-28 mb-28">
+          <div className="bg-white rounded-[2rem] p-10 md:p-16 shadow-sm border border-[#EBE0D6] flex flex-col md:flex-row gap-12 items-center">
+            <div className="flex-1">
+              <span className="text-[11px] uppercase tracking-widest text-[#7D6E65] font-semibold mb-4 block">MANIFIESTO TELA</span>
+              <h2 className="font-serif text-4xl md:text-5xl text-[#382923] font-semibold leading-tight mb-6">Evoluciona con cada lavado.</h2>
+              <p className="text-[15px] text-[#7D6E65] leading-relaxed mb-6">
+                Creemos en la durabilidad de las fibras nobles. A diferencia de los textiles sintéticos que se deterioran con el uso, nuestro lino orgánico desarrolla una textura más suave y un carácter distintivo con cada uso y lavado.
+              </p>
+              <p className="text-[15px] text-[#7D6E65] leading-relaxed">
+                Cada prenda es una inversión en confort transpirable que envejece con gracia, diseñada para acompañarte temporada tras temporada.
+              </p>
+            </div>
+            <div className="flex-1 flex gap-4 h-[400px]">
+              <img src="https://images.unsplash.com/photo-1599305090598-fe179d501227?auto=format&fit=crop&w=400&q=80" alt="Confección" className="w-1/2 h-full object-cover rounded-2xl" />
+              <img src="https://images.unsplash.com/photo-1551232864-3f0890e580d9?auto=format&fit=crop&w=400&q=80" alt="Perchero Atelier" className="w-1/2 h-full object-cover rounded-2xl mt-8" />
+            </div>
+          </div>
+        </section>
+
+        {/* ── Related Products ── */}
+        {related.length > 0 && (
+          <section className="max-w-7xl mx-auto px-6 border-t border-[#EBE0D6] pt-20">
+            <div className="flex justify-between items-end mb-10">
+              <div>
+                <span className="text-[11px] uppercase tracking-widest text-[#7D6E65] font-semibold mb-2 block">ARMONÍA EDITORIAL</span>
+                <h3 className="font-serif text-3xl font-semibold text-[#382923]">Diseñados para combinar</h3>
+              </div>
+              <Link to="/catalogo" className="text-xs uppercase tracking-widest font-semibold text-[#382923] hover:text-[#7D6E65] transition-colors pb-1">
+                VER TODA LA COLECCIÓN →
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {related.map(rp => (
+                <RelatedCard key={rp._id} product={rp} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </>
+  );
+};
+
+export default ProductDetailPage;

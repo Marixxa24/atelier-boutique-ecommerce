@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
@@ -34,6 +35,7 @@ app.use('/api/products', require('./routes/products'));
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/customers', require('./routes/customers'));
+app.use('/api/settings', require('./routes/settings'));
 
 // Manejo Global de Errores
 app.use((err, req, res, next) => {

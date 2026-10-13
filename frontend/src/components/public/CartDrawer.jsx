@@ -1,36 +1,46 @@
 import React from 'react';
-import { FiX, FiPlus, FiMinus, FiTrash2, FiShoppingBag, FiArrowRight, FiTruck } from 'react-icons/fi';
+import { useNavigate } from 'react-router-dom';
+import { FiX, FiPlus, FiMinus, FiTrash2, FiShoppingBag, FiArrowRight, FiTruck, FiUser, FiCheck, FiGift } from 'react-icons/fi';
 import useCartStore from '../../store/cartStore';
+import useCustomerAuthStore from '../../store/customerAuthStore';
+import useSettingsStore from '../../store/settingsStore';
 
 const CartDrawer = () => {
+  const navigate = useNavigate();
   const {
     isOpen,
     items,
     closeCart,
-    openCheckout,
     updateQuantity,
     removeItem,
     getSubtotal,
     getShippingCost,
-    getMissingForFreeShipping
+    getMissingForFreeShipping,
+    getMemberDiscount
   } = useCartStore();
+
+  const { customer, openAuthModal } = useCustomerAuthStore();
+  const isLoggedIn = !!customer;
+  const loginDiscountUsed = customer?.loginDiscountUsed ?? false;
+  const { freeShippingThreshold, loginDiscountPercent } = useSettingsStore();
 
   if (!isOpen) return null;
 
   const subtotal = getSubtotal();
   const shippingCost = getShippingCost();
   const missingForFree = getMissingForFreeShipping();
-  const freeShippingThreshold = 50000;
+  const memberDiscount = getMemberDiscount(isLoggedIn, loginDiscountUsed);
   const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
-  const total = subtotal + shippingCost;
+  const total = subtotal + shippingCost - memberDiscount;
 
-  const handleProceedToCheckout = () => {
-    openCheckout();
+  const handleGoToCart = () => {
+    closeCart();
+    navigate('/carrito');
   };
 
   return (
     <>
-      {/* Backdrop with blur */}
+      {/* Backdrop */}
       <div className="drawer-backdrop" onClick={closeCart} />
 
       {/* Slide-over Drawer */}
@@ -70,6 +80,53 @@ const CartDrawer = () => {
           </div>
         </div>
 
+        {/* Login / Member Discount Banner */}
+        {items.length > 0 && (
+          <div style={isLoggedIn ? (loginDiscountUsed ? styles.discountUsedBanner : styles.memberBanner) : styles.nudgeBanner}>
+            {isLoggedIn ? (
+              loginDiscountUsed ? (
+                // Descuento ya fue usado
+                <>
+                  <FiCheck size={16} style={{ color: '#7D6E65', flexShrink: 0 }} />
+                  <div style={styles.nudgeText}>
+                    <strong style={{ color: '#7D6E65' }}>Bienvenida de nuevo, {customer.name?.split(' ')[0]}</strong>
+                    <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                      El descuento de bienvenida ya fue aplicado en tu primer acceso.
+                    </span>
+                  </div>
+                </>
+              ) : (
+                // Primera vez — descuento activo
+                <>
+                  <FiGift size={16} style={{ color: '#16a34a', flexShrink: 0 }} />
+                  <div style={styles.nudgeText}>
+                    <strong style={{ color: '#15803d' }}>¡{loginDiscountPercent}% de descuento bienvenida aplicado!</strong>
+                    <span style={{ fontSize: '11px', color: '#166534' }}>
+                      Comprando como {customer.name?.split(' ')[0]} — ¡gracias por unirte!
+                    </span>
+                  </div>
+                </>
+              )
+            ) : (
+              <>
+                <FiUser size={16} style={{ color: 'var(--color-accent-secondary)', flexShrink: 0 }} />
+                <div style={styles.nudgeText}>
+                  <strong>¿Querés guardar el historial de tus compras?</strong>
+                  <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+                    Iniciá sesión y obtené un <strong>{loginDiscountPercent}% de descuento</strong> en tu primera compra.
+                  </span>
+                </div>
+                <button
+                  onClick={() => { closeCart(); openAuthModal('login'); }}
+                  style={styles.nudgeBtn}
+                >
+                  Iniciar Sesión
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
         {/* Items List */}
         <div style={styles.body}>
           {items.length === 0 ? (
@@ -87,14 +144,11 @@ const CartDrawer = () => {
             <div style={styles.itemsList}>
               {items.map((item, idx) => (
                 <div key={`${item.product}-${item.color}-${item.size}-${idx}`} style={styles.itemCard}>
-                  {/* Thumbnail */}
                   <img
                     src={item.image || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=300&q=80'}
                     alt={item.name}
                     style={styles.thumbnail}
                   />
-
-                  {/* Details */}
                   <div style={styles.itemDetails}>
                     <div style={styles.itemTopRow}>
                       <h4 style={styles.itemName}>{item.name}</h4>
@@ -106,14 +160,11 @@ const CartDrawer = () => {
                         <FiTrash2 size={16} />
                       </button>
                     </div>
-
                     <div style={styles.itemAttributes}>
                       <span style={styles.attributeTag}>Color: {item.color}</span>
                       <span style={styles.attributeTag}>Talle: {item.size}</span>
                     </div>
-
                     <div style={styles.itemBottomRow}>
-                      {/* Quantity Stepper */}
                       <div style={styles.stepper}>
                         <button
                           onClick={() => updateQuantity(item.product, item.color, item.size, item.quantity - 1)}
@@ -131,8 +182,6 @@ const CartDrawer = () => {
                           <FiPlus size={12} />
                         </button>
                       </div>
-
-                      {/* Price */}
                       <span style={styles.itemTotal}>
                         ${(item.price * item.quantity).toLocaleString('es-AR')}
                       </span>
@@ -144,7 +193,7 @@ const CartDrawer = () => {
           )}
         </div>
 
-        {/* Footer Breakdown & Action */}
+        {/* Footer */}
         {items.length > 0 && (
           <div style={styles.footer}>
             <div style={styles.summaryBreakdown}>
@@ -152,6 +201,12 @@ const CartDrawer = () => {
                 <span style={styles.summaryLabel}>Subtotal</span>
                 <span style={styles.summaryValue}>${subtotal.toLocaleString('es-AR')}</span>
               </div>
+              {memberDiscount > 0 && (
+                <div style={styles.summaryRow}>
+                  <span style={{ ...styles.summaryLabel, color: '#16a34a' }}>Descuento bienvenida ({loginDiscountPercent}%)</span>
+                  <span style={{ ...styles.summaryValue, color: '#16a34a' }}>−${memberDiscount.toLocaleString('es-AR')}</span>
+                </div>
+              )}
               <div style={styles.summaryRow}>
                 <span style={styles.summaryLabel}>Envío Estimado</span>
                 <span style={{ ...styles.summaryValue, color: shippingCost === 0 ? 'var(--color-accent-sage)' : 'var(--color-text-main)' }}>
@@ -159,22 +214,23 @@ const CartDrawer = () => {
                 </span>
               </div>
               <div style={styles.totalRow}>
-                <span style={styles.totalLabel}>Total Final</span>
+                <span style={styles.totalLabel}>Total</span>
                 <span style={styles.totalValue}>${total.toLocaleString('es-AR')}</span>
               </div>
             </div>
 
             <button
-              onClick={handleProceedToCheckout}
+              onClick={handleGoToCart}
               className="btn-accent"
               style={styles.checkoutBtn}
+              id="btn-go-to-cart"
             >
-              <span>Iniciar Compra (Checkout)</span>
+              <span>Ver Bolsa Completa y Comprar</span>
               <FiArrowRight size={18} />
             </button>
 
             <p style={styles.secureNotice}>
-              🔒 Compra 100% segura • Checkout sin contraseña obligatoria
+              🔒 Compra 100% segura • Sin contraseña obligatoria
             </p>
           </div>
         )}
@@ -258,6 +314,52 @@ const styles = {
     borderRadius: '3px',
     transition: 'width 0.4s ease, background-color 0.4s ease'
   },
+  nudgeBanner: {
+    margin: '0',
+    padding: '12px 20px',
+    backgroundColor: '#fef9f0',
+    borderBottom: '1px solid #fde68a',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px'
+  },
+  memberBanner: {
+    margin: '0',
+    padding: '12px 20px',
+    backgroundColor: '#f0fdf4',
+    borderBottom: '1px solid #bbf7d0',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px'
+  },
+  discountUsedBanner: {
+    margin: '0',
+    padding: '12px 20px',
+    backgroundColor: 'var(--color-surface-soft)',
+    borderBottom: '1px solid rgba(125, 110, 101, 0.15)',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px'
+  },
+  nudgeText: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '1px',
+    fontSize: '12px',
+    color: 'var(--color-text-main)'
+  },
+  nudgeBtn: {
+    flexShrink: 0,
+    padding: '6px 12px',
+    fontSize: '11px',
+    fontWeight: '700',
+    backgroundColor: 'var(--color-text-main)',
+    color: '#fff',
+    borderRadius: 'var(--radius-xs)',
+    cursor: 'pointer',
+    whiteSpace: 'nowrap'
+  },
   body: {
     flex: 1,
     overflowY: 'auto',
@@ -283,21 +385,14 @@ const styles = {
     justifyContent: 'center',
     marginBottom: '20px'
   },
-  emptyTitle: {
-    fontSize: '22px',
-    marginBottom: '8px'
-  },
+  emptyTitle: { fontSize: '22px', marginBottom: '8px' },
   emptySubtitle: {
     fontSize: '14px',
     color: 'var(--color-text-muted)',
     maxWidth: '300px',
     lineHeight: 1.5
   },
-  itemsList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '20px'
-  },
+  itemsList: { display: 'flex', flexDirection: 'column', gap: '20px' },
   itemCard: {
     display: 'flex',
     gap: '16px',
@@ -336,11 +431,7 @@ const styles = {
     transition: 'color 0.2s ease',
     cursor: 'pointer'
   },
-  itemAttributes: {
-    display: 'flex',
-    gap: '8px',
-    margin: '4px 0 8px 0'
-  },
+  itemAttributes: { display: 'flex', gap: '8px', margin: '4px 0 8px 0' },
   attributeTag: {
     fontSize: '11px',
     color: 'var(--color-text-muted)',
@@ -381,7 +472,7 @@ const styles = {
     fontSize: '15px'
   },
   footer: {
-    padding: '24px',
+    padding: '20px 24px 24px',
     backgroundColor: 'var(--color-surface)',
     borderTop: '1px solid var(--color-surface-soft)',
     boxShadow: '0 -4px 20px rgba(56, 41, 35, 0.05)'
@@ -389,48 +480,34 @@ const styles = {
   summaryBreakdown: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '10px',
-    marginBottom: '20px'
+    gap: '8px',
+    marginBottom: '16px'
   },
   summaryRow: {
     display: 'flex',
     justifyContent: 'space-between',
-    fontSize: '14px',
+    fontSize: '13px',
     color: 'var(--color-text-muted)'
   },
-  summaryLabel: {
-    fontWeight: '400'
-  },
-  summaryValue: {
-    fontWeight: '600',
-    color: 'var(--color-text-main)'
-  },
+  summaryLabel: { fontWeight: '400' },
+  summaryValue: { fontWeight: '600', color: 'var(--color-text-main)' },
   totalRow: {
     display: 'flex',
     justifyContent: 'space-between',
     fontSize: '18px',
     fontWeight: '700',
-    paddingTop: '12px',
+    paddingTop: '10px',
     borderTop: '1px solid var(--color-surface-soft)',
     color: 'var(--color-text-main)'
   },
-  totalLabel: {
-    fontFamily: 'var(--font-serif)',
-    fontSize: '20px'
-  },
-  totalValue: {
-    fontFamily: 'var(--font-sans)',
-    fontSize: '20px'
-  },
-  checkoutBtn: {
-    width: '100%',
-    padding: '16px'
-  },
+  totalLabel: { fontFamily: 'var(--font-serif)', fontSize: '18px' },
+  totalValue: { fontFamily: 'var(--font-sans)', fontSize: '18px' },
+  checkoutBtn: { width: '100%', padding: '15px' },
   secureNotice: {
     fontSize: '11px',
     textAlign: 'center',
     color: 'var(--color-text-muted)',
-    marginTop: '12px',
+    marginTop: '10px',
     letterSpacing: '0.02em'
   }
 };

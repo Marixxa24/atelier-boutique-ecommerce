@@ -124,6 +124,42 @@ router.post('/validate-stock', async (req, res) => {
   }
 });
 
+// @route GET /api/products/:id/related
+// @desc Get up to 4 related products from same category (excluding this product)
+router.get('/:id/related', async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id).select('category');
+    if (!product) {
+      return res.status(404).json({ message: 'Producto no encontrado' });
+    }
+
+    let related = await Product.find({
+      _id: { $ne: req.params.id },
+      category: product.category,
+      status: 'Activo'
+    })
+      .limit(4)
+      .sort({ createdAt: -1 });
+
+    // Si no hay suficientes de la misma categoría, rellenar con otros productos activos
+    if (related.length < 4) {
+      const excludeIds = [req.params.id, ...related.map(r => r._id)];
+      const additional = await Product.find({
+        _id: { $nin: excludeIds },
+        status: 'Activo'
+      })
+        .limit(4 - related.length)
+        .sort({ createdAt: -1 });
+        
+      related = [...related, ...additional];
+    }
+
+    res.json(related);
+  } catch (error) {
+    res.status(500).json({ message: 'Error al obtener productos relacionados', error: error.message });
+  }
+});
+
 // @route GET /api/products/:id
 // @desc Get single product by ID
 router.get('/:id', async (req, res) => {
