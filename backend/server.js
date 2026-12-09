@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const connectDB = require('./config/db');
 
 
@@ -20,6 +21,10 @@ app.set('trust proxy', 1);
 connectDB();
 
 // Middlewares
+// Cabeceras de seguridad estándar (la API solo devuelve JSON)
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.disable('x-powered-by');
+
 // CORS: en producción solo se aceptan los orígenes listados en CLIENT_URL (separados por coma)
 const allowedOrigins = (process.env.CLIENT_URL || '')
   .split(',')

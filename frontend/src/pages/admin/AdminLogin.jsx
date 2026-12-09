@@ -5,8 +5,8 @@ import { FiLock, FiMail, FiEye, FiEyeOff, FiAlertCircle, FiArrowRight } from 're
 import { API_BASE } from '../../config/api';
 
 const AdminLogin = () => {
-  const [email, setEmail] = useState('admin@atelier.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -66,7 +66,8 @@ const AdminLogin = () => {
                 type="email"
                 className="input-field"
                 style={{ paddingLeft: '40px' }}
-                placeholder="admin@atelier.com"
+                placeholder="tu@correo.com"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -80,6 +81,7 @@ const AdminLogin = () => {
               <FiLock style={styles.inputIcon} />
               <input
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
                 className="input-field"
                 style={{ paddingLeft: '40px', paddingRight: '44px' }}
                 placeholder="••••••••••••"
@@ -110,9 +112,6 @@ const AdminLogin = () => {
         </form>
 
         <div style={styles.footerNote}>
-          <p style={styles.hint}>
-            Credenciales de prueba: <strong>admin@atelier.com</strong> / <strong>password123</strong>
-          </p>
           <a href="/" style={styles.storeLink}>← Volver a la Tienda Pública</a>
         </div>
       </div>

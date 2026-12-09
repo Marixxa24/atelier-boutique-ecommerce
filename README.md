@@ -39,6 +39,8 @@ ecommerce boutique de indumentaria con estética editorial, carrito lateral inte
    `frontend/vercel.json` hace que rutas como `/pedido/:id` o `/admin` no den 404 al recargar.
 4. En Render, `CLIENT_URL` = URL de la tienda en Vercel (ej. `https://atelier-boutique.vercel.app`), para CORS
    y para la vuelta desde Mercado Pago.
-5. Datos iniciales: `MONGO_URI=... npm run seed` desde `backend/` y cambiá la contraseña del admin.
+5. Admin inicial: en Render agregá `ADMIN_EMAIL` y `ADMIN_PASSWORD` (mínimo 8 caracteres). Al arrancar, la API crea
+   ese admin si no existe; después podés borrar `ADMIN_PASSWORD`. Los productos se cargan desde `/admin`.
+   (`npm run seed` carga datos de ejemplo con `password123`: no lo uses en la base real.)
 
 Las variables `VITE_*` se leen al compilar: si las cambiás, redeployá la tienda en Vercel.
