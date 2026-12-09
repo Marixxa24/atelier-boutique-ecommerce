@@ -36,6 +36,9 @@ const AdminOrders = () => {
   };
 
   const handleUpdateStatus = async (orderId, newStatus) => {
+    if (newStatus === 'Cancelado' && !window.confirm('¿Cancelar este pedido? Las unidades vuelven al stock y no se puede reactivar.')) {
+      return;
+    }
     try {
       const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
         method: 'PUT',
@@ -50,7 +53,8 @@ const AdminOrders = () => {
         const updated = await res.json();
         setOrders(orders.map(o => o._id === orderId ? { ...o, status: newStatus } : o));
       } else {
-        alert('Error al actualizar estado del pedido.');
+        const data = await res.json().catch(() => ({}));
+        alert(data.message || 'Error al actualizar estado del pedido.');
       }
     } catch (err) {
       alert('Error de conexión al actualizar estado.');
@@ -156,6 +160,7 @@ const AdminOrders = () => {
 
                     <select
                       value={order.status}
+                      disabled={order.status === 'Cancelado'}
                       onChange={(e) => handleUpdateStatus(order._id, e.target.value)}
                       style={styles.changeStatusSelect}
                     >

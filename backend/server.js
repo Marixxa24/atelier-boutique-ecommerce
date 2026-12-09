@@ -4,15 +4,30 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 
 
+if (!process.env.JWT_SECRET || !process.env.MONGO_URI) {
+  console.error(' Faltan variables de entorno obligatorias: JWT_SECRET y MONGO_URI. Revisá backend/.env (ver .env.example).');
+  process.exit(1);
+}
+
 const app = express();
 const PORT = process.env.PORT || 5000;
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Necesario detrás de un proxy (Render, Railway, Nginx) para que el rate limit use la IP real
+app.set('trust proxy', 1);
 
 // Conectar a la Base de Datos MongoDB
 connectDB();
 
 // Middlewares
+// CORS: en producción solo se aceptan los orígenes listados en CLIENT_URL (separados por coma)
+const allowedOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 app.use(cors({
-  origin: '*',
+  origin: allowedOrigins.length ? allowedOrigins : '*',
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -40,7 +55,10 @@ app.use('/api/settings', require('./routes/settings'));
 // Manejo Global de Errores
 app.use((err, req, res, next) => {
   console.error('Unhandled API error:', err);
-  res.status(500).json({ message: 'Error interno del servidor', error: err.message });
+  res.status(500).json({
+    message: 'Error interno del servidor',
+    ...(isProduction ? {} : { error: err.message })
+  });
 });
 
 app.listen(PORT, () => {

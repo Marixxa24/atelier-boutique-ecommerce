@@ -106,4 +106,105 @@ const sendPasswordResetEmail = async (email, code) => {
   }
 };
 
-module.exports = { sendVerificationEmail, sendPasswordResetEmail };
+// ── Utilidades para emails de pedidos ───────────────────────────────────────
+const escapeHtml = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const money = (n) => `$${Number(n || 0).toLocaleString('es-AR')}`;
+
+const PAYMENT_LABELS = {
+  mercadopago: 'Mercado Pago / Tarjetas',
+  transferencia: 'Transferencia bancaria',
+  whatsapp: 'Coordinación por WhatsApp'
+};
+
+const orderNumber = (order) => String(order._id).slice(-6).toUpperCase();
+
+const orderItemsTable = (order) => `
+  <table style="width: 100%; border-collapse: collapse; font-family: Arial, sans-serif; font-size: 13px; color: #382923;">
+    ${order.items.map((i) => `
+      <tr>
+        <td style="padding: 8px 0; border-bottom: 1px solid #EBE0D6;">${escapeHtml(i.name)}<br />
+          <span style="color: #7D6E65; font-size: 12px;">${escapeHtml(i.color)} · Talle ${escapeHtml(i.size)} · x${i.quantity}</span></td>
+        <td style="padding: 8px 0; border-bottom: 1px solid #EBE0D6; text-align: right; white-space: nowrap;">${money(i.price * i.quantity)}</td>
+      </tr>`).join('')}
+    <tr><td style="padding: 6px 0; color: #7D6E65;">Subtotal</td><td style="text-align: right;">${money(order.subtotal)}</td></tr>
+    <tr><td style="padding: 6px 0; color: #7D6E65;">Envío</td><td style="text-align: right;">${order.shippingCost ? money(order.shippingCost) : 'Sin cargo'}</td></tr>
+    ${order.discount ? `<tr><td style="padding: 6px 0; color: #7D6E65;">Descuentos</td><td style="text-align: right;">−${money(order.discount)}</td></tr>` : ''}
+    <tr><td style="padding: 10px 0; font-weight: bold; border-top: 1px solid #382923;">Total</td>
+        <td style="padding: 10px 0; font-weight: bold; text-align: right; border-top: 1px solid #382923;">${money(order.total)}</td></tr>
+  </table>`;
+
+// ── Email de confirmación de pedido al comprador ────────────────────────────
+const sendOrderConfirmationEmail = async (order, settings = {}) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return;
+  const transporter = createTransporter();
+  const storeName = settings.storeName || 'Atelier Boutique';
+  const bankInfo = (process.env.BANK_TRANSFER_INFO || '').replace(/\\n/g, '\n');
+
+  let nextSteps = 'En breve nos comunicaremos para coordinar el pago y la entrega.';
+  if (order.paymentMethod === 'transferencia') {
+    nextSteps = bankInfo
+      ? `Para confirmar tu compra, transferí <strong>${money(order.total)}</strong> a:<br /><span style="white-space: pre-line;">${escapeHtml(bankInfo)}</span><br />y envianos el comprobante por WhatsApp${settings.whatsappNumber ? ` al ${escapeHtml(settings.whatsappNumber)}` : ''}.`
+      : `Te enviaremos los datos para la transferencia de <strong>${money(order.total)}</strong> por WhatsApp o email.`;
+  } else if (order.paymentMethod === 'mercadopago') {
+    nextSteps = 'Te enviaremos el link de pago de Mercado Pago para completar tu compra.';
+  }
+
+  const a = order.customer.address || {};
+  const deliveryText = order.deliveryMethod === 'retiro'
+    ? `Retiro en boutique${settings.address ? `: ${escapeHtml(settings.address)}` : ''}`
+    : `Envío a ${escapeHtml(a.street)} ${escapeHtml(a.number)}, ${escapeHtml(a.city)}${a.province ? `, ${escapeHtml(a.province)}` : ''} (CP ${escapeHtml(a.zipCode)})`;
+
+  await transporter.sendMail({
+    from: `"${storeName}" <${process.env.EMAIL_USER}>`,
+    to: order.customer.email,
+    subject: `Recibimos tu pedido #${orderNumber(order)} — ${storeName}`,
+    html: `
+      <div style="background-color: #FBF8F3; padding: 32px 20px; font-family: 'Times New Roman', serif; color: #382923; max-width: 560px; margin: 0 auto; border-radius: 12px; border: 1px solid #EBE0D6;">
+        <h1 style="font-size: 24px; letter-spacing: 4px; text-transform: uppercase; text-align: center; margin: 0;">Atelier</h1>
+        <p style="font-size: 15px; text-align: center; margin: 20px 0 4px;">¡Gracias por tu compra, ${escapeHtml(order.customer.name)}!</p>
+        <p style="font-size: 13px; text-align: center; color: #7D6E65; margin: 0 0 20px;">Pedido <strong>#${orderNumber(order)}</strong></p>
+        <div style="background: #FFFFFF; border: 1px solid #EBE0D6; border-radius: 8px; padding: 16px 18px;">
+          ${orderItemsTable(order)}
+        </div>
+        <p style="font-family: Arial, sans-serif; font-size: 13px; line-height: 1.6; margin-top: 18px;">
+          <strong>Pago:</strong> ${PAYMENT_LABELS[order.paymentMethod] || escapeHtml(order.paymentMethod)}<br />
+          <strong>Entrega:</strong> ${deliveryText}
+        </p>
+        <p style="font-family: Arial, sans-serif; font-size: 13px; line-height: 1.6; background: #FFFFFF; border: 1px dashed #7D6E65; border-radius: 8px; padding: 12px 14px;">${nextSteps}</p>
+        <hr style="border: none; border-top: 1px solid #EBE0D6; margin: 24px 0;" />
+        <p style="font-size: 10px; text-align: center; color: #B5A69C;">${escapeHtml(storeName)}</p>
+      </div>`
+  });
+  console.log(`[Email Service] Confirmación del pedido #${orderNumber(order)} enviada a ${order.customer.email}`);
+};
+
+// ── Aviso de nuevo pedido a la tienda ───────────────────────────────────────
+const sendNewOrderNotification = async (order) => {
+  const to = process.env.ORDER_NOTIFY_EMAIL || process.env.EMAIL_USER;
+  if (!to || !process.env.EMAIL_USER || !process.env.EMAIL_PASS) return;
+  const transporter = createTransporter();
+  const c = order.customer;
+  await transporter.sendMail({
+    from: `"Atelier Pedidos" <${process.env.EMAIL_USER}>`,
+    to,
+    subject: `Nuevo pedido #${orderNumber(order)} — ${money(order.total)} (${PAYMENT_LABELS[order.paymentMethod] || order.paymentMethod})`,
+    html: `
+      <div style="font-family: Arial, sans-serif; color: #382923; max-width: 560px;">
+        <h2 style="margin: 0 0 8px;">Nuevo pedido #${orderNumber(order)}</h2>
+        <p style="font-size: 13px; line-height: 1.6;">
+          <strong>${escapeHtml(c.name)}</strong> · ${escapeHtml(c.email)} · ${escapeHtml(c.phone)} · DNI ${escapeHtml(c.dni)}<br />
+          Entrega: ${order.deliveryMethod === 'retiro' ? 'Retiro en boutique' : `${escapeHtml(c.address?.street)} ${escapeHtml(c.address?.number)}, ${escapeHtml(c.address?.city)} (CP ${escapeHtml(c.address?.zipCode)})`}
+        </p>
+        ${orderItemsTable(order)}
+      </div>`
+  });
+};
+
+module.exports = {
+  sendVerificationEmail,
+  sendPasswordResetEmail,
+  sendOrderConfirmationEmail,
+  sendNewOrderNotification
+};
