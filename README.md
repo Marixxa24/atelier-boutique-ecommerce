@@ -23,3 +23,22 @@ ecommerce boutique de indumentaria con estética editorial, carrito lateral inte
   Con `API_PUBLIC_URL` (https) Mercado Pago avisa cada pago y el pedido pasa solo a **Pagado**; configurá también
   `MP_WEBHOOK_SECRET` para validar esos avisos. Sin `MP_ACCESS_TOKEN`, los pedidos con Mercado Pago quedan pendientes
   y se cobran de forma manual.
+
+## Publicar (tienda en Vercel, API en Render)
+
+1. **Base de datos:** cluster gratis en MongoDB Atlas. En *Network Access* permití `0.0.0.0/0`
+   (Render y Vercel no tienen IP fija). El connection string va en `MONGO_URI`.
+2. **API en Render:** *New → Web Service* → este repo. *Root Directory* `backend`, *Build Command* `npm install`,
+   *Start Command* `npm start`. Variables: `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `EMAIL_USER`,
+   `EMAIL_PASS`, `GOOGLE_CLIENT_ID`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `BANK_TRANSFER_INFO`,
+   `ORDER_NOTIFY_EMAIL`, y `API_PUBLIC_URL` con la URL que te da Render (ej. `https://atelier-api.onrender.com`).
+   Probá `https://<tu-api>.onrender.com/api/health`.
+   En el plan gratis de Render la API "se duerme" tras 15 minutos sin uso y tarda ~1 minuto en despertar.
+3. **Tienda en Vercel:** *Add New → Project* → este repo, *Root Directory* `frontend` (preset Vite).
+   Variables: `VITE_API_URL=https://<tu-api>.onrender.com/api` y `VITE_GOOGLE_CLIENT_ID`.
+   `frontend/vercel.json` hace que rutas como `/pedido/:id` o `/admin` no den 404 al recargar.
+4. En Render, `CLIENT_URL` = URL de la tienda en Vercel (ej. `https://atelier-boutique.vercel.app`), para CORS
+   y para la vuelta desde Mercado Pago.
+5. Datos iniciales: `MONGO_URI=... npm run seed` desde `backend/` y cambiá la contraseña del admin.
+
+Las variables `VITE_*` se leen al compilar: si las cambiás, redeployá la tienda en Vercel.
