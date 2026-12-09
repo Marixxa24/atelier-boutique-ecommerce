@@ -23,13 +23,22 @@ const orderSchema = new mongoose.Schema({
       province: String
     }
   },
+  customerAccount: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer' },
   items: [orderItemSchema],
   subtotal: { type: Number, required: true },
   shippingCost: { type: Number, default: 0 },
   discount: { type: Number, default: 0 },
+  memberDiscount: { type: Number, default: 0 },
+  transferDiscount: { type: Number, default: 0 },
   total: { type: Number, required: true },
   paymentMethod: { type: String, required: true }, // 'mercadopago', 'transferencia', 'whatsapp'
   deliveryMethod: { type: String, required: true }, // 'envio', 'retiro'
+  // Mercado Pago
+  paymentStatus: { type: String }, // estado informado por Mercado Pago (approved, pending, rejected...)
+  mpPreferenceId: { type: String },
+  mpInitPoint: { type: String },
+  mpPaymentId: { type: String },
+  paidAt: { type: Date },
   status: { type: String, enum: ['Pendiente', 'Pagado', 'Enviado', 'Completado', 'Cancelado'], default: 'Pendiente' }
 }, { timestamps: true });
 

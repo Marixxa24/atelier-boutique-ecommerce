@@ -4,6 +4,7 @@ import {
   FiSearch, FiShoppingBag, FiTruck, FiCheckCircle, 
   FiClock, FiXCircle, FiMessageCircle, FiChevronDown 
 } from 'react-icons/fi';
+import { API_BASE } from '../../config/api';
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
@@ -20,7 +21,7 @@ const AdminOrders = () => {
   const fetchOrders = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch('http://localhost:5000/api/orders', {
+      const res = await fetch(`${API_BASE}/orders`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.ok) {
@@ -35,8 +36,11 @@ const AdminOrders = () => {
   };
 
   const handleUpdateStatus = async (orderId, newStatus) => {
+    if (newStatus === 'Cancelado' && !window.confirm('¿Cancelar este pedido? Las unidades vuelven al stock y no se puede reactivar.')) {
+      return;
+    }
     try {
-      const res = await fetch(`http://localhost:5000/api/orders/${orderId}/status`, {
+      const res = await fetch(`${API_BASE}/orders/${orderId}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -49,7 +53,8 @@ const AdminOrders = () => {
         const updated = await res.json();
         setOrders(orders.map(o => o._id === orderId ? { ...o, status: newStatus } : o));
       } else {
-        alert('Error al actualizar estado del pedido.');
+        const data = await res.json().catch(() => ({}));
+        alert(data.message || 'Error al actualizar estado del pedido.');
       }
     } catch (err) {
       alert('Error de conexión al actualizar estado.');
@@ -155,6 +160,7 @@ const AdminOrders = () => {
 
                     <select
                       value={order.status}
+                      disabled={order.status === 'Cancelado'}
                       onChange={(e) => handleUpdateStatus(order._id, e.target.value)}
                       style={styles.changeStatusSelect}
                     >

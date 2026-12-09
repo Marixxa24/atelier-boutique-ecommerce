@@ -5,10 +5,12 @@ import CartDrawer from './CartDrawer';
 import GuestCheckoutModal from './GuestCheckoutModal';
 import CustomerAuthModal from './CustomerAuthModal';
 import SearchModal from './SearchModal';
+import useSettingsStore from '../../store/settingsStore';
 import { FiInstagram, FiMail, FiPhone, FiMapPin, FiTruck, FiCreditCard, FiShield } from 'react-icons/fi';
 
 const PublicLayout = () => {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { whatsappNumber, address: storeAddress } = useSettingsStore();
   const [selectedCategory, setSelectedCategory] = useState('Todos');
 
   const handleSelectCategory = (cat) => {
@@ -88,7 +90,7 @@ const PublicLayout = () => {
               <a href="mailto:contacto@atelier.com" style={styles.socialIcon} aria-label="Email">
                 <FiMail />
               </a>
-              <a href="https://wa.me/5491144556677" target="_blank" rel="noreferrer" style={styles.socialIcon} aria-label="WhatsApp">
+              <a href={`https://wa.me/${(whatsappNumber || '').replace(/\D/g, '')}`} target="_blank" rel="noreferrer" style={styles.socialIcon} aria-label="WhatsApp">
                 <FiPhone />
               </a>
             </div>
@@ -110,7 +112,7 @@ const PublicLayout = () => {
             <div style={styles.boutiqueInfo}>
               <div style={styles.infoRow}>
                 <FiMapPin style={{ flexShrink: 0, marginTop: '4px' }} />
-                <span>Av. Alvear 1750, Recoleta, Buenos Aires</span>
+                <span>{storeAddress}</span>
               </div>
               <div style={styles.infoRow}>
                 <FiPhone style={{ flexShrink: 0, marginTop: '4px' }} />

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import HeroCarousel from '../../components/public/HeroCarousel';
 import ProductCard from '../../components/public/ProductCard';
 import { FiArrowRight, FiTag, FiStar, FiLayers } from 'react-icons/fi';
+import { API_BASE } from '../../config/api';
 
 const fallbackProducts = [
   {
@@ -86,7 +87,7 @@ const Home = () => {
   const fetchHomeProducts = async () => {
     try {
       setIsLoading(true);
-      const res = await fetch('http://localhost:5000/api/products?status=Activo');
+      const res = await fetch(`${API_BASE}/products?status=Activo`);
       if (res.ok) {
         const data = await res.json();
         setProducts(data.length > 0 ? data : fallbackProducts);

@@ -6,18 +6,23 @@ import {
 } from 'react-icons/fi';
 import useCartStore from '../../store/cartStore';
 import useCustomerAuthStore from '../../store/customerAuthStore';
+import useSettingsStore from '../../store/settingsStore';
+import { API_BASE } from '../../config/api';
 
 const INTERIOR_PROVINCES = ['Córdoba', 'Santa Fe', 'Mendoza', 'Entre Ríos', 'Otras Provincias', 'Tucumán', 'Salta', 'Misiones', 'Corrientes', 'Chaco', 'Santiago del Estero', 'San Juan', 'Jujuy', 'Río Negro', 'Neuquén', 'Formosa', 'San Luis', 'Catamarca', 'La Pampa', 'La Rioja', 'Chubut', 'Santa Cruz', 'Tierra del Fuego'];
 
 const GuestCheckoutModal = () => {
   const { isCheckoutOpen, closeCheckout, items, clearCart, getSubtotal, getShippingCost, getMemberDiscount } = useCartStore();
   const loggedInCustomer = useCustomerAuthStore((state) => state.customer);
+  const updateCustomerProfile = useCustomerAuthStore((state) => state.updateCustomerProfile);
+  const { transferDiscountPercent, loginDiscountPercent, whatsappNumber, address: storeAddress } = useSettingsStore();
 
   const [step, setStep] = useState(1); // 1: Contact & Address, 2: Payment & Delivery, 3: Success
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [stockValidation, setStockValidation] = useState({ valid: true, items: [] });
   const [completedOrder, setCompletedOrder] = useState(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Form State
   const [customer, setCustomer] = useState({
@@ -61,7 +66,7 @@ const GuestCheckoutModal = () => {
 
   const validateRealtimeStock = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/products/validate-stock', {
+      const res = await fetch(`${API_BASE}/products/validate-stock`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items })
@@ -86,10 +91,10 @@ const GuestCheckoutModal = () => {
   const baseShipping = deliveryMethod === 'retiro' ? 0 : getShippingCost();
 
   // Descuento 5% por sesión activa de miembro
-  const memberDiscount = getMemberDiscount(!!loggedInCustomer);
+  const memberDiscount = getMemberDiscount(!!loggedInCustomer, loggedInCustomer?.loginDiscountUsed ?? false);
 
   // 10% descuento adicional si elige transferencia bancaria
-  const transferDiscount = (paymentMethod === 'transferencia') ? Math.round(rawSubtotal * 0.10) : 0;
+  const transferDiscount = (paymentMethod === 'transferencia') ? Math.round(rawSubtotal * (transferDiscountPercent / 100)) : 0;
   const discount = memberDiscount + transferDiscount;
   const finalTotal = rawSubtotal + baseShipping - discount;
 
@@ -133,11 +138,11 @@ const GuestCheckoutModal = () => {
         phone: customer.phone,
         dni: customer.dni,
         address: deliveryMethod === 'retiro' ? {
-          street: 'Boutique Atelier Recoleta',
-          number: 'Av. Alvear 1750',
-          city: 'Recoleta',
-          province: 'CABA',
-          zipCode: '1014'
+          street: 'Retiro en boutique',
+          number: storeAddress,
+          city: '',
+          province: '',
+          zipCode: ''
         } : {
           street: customer.street,
           number: customer.number,
@@ -159,16 +164,29 @@ const GuestCheckoutModal = () => {
     };
 
     try {
-      const res = await fetch('http://localhost:5000/api/orders', {
+      const res = await fetch(`${API_BASE}/orders`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          // Si hay sesión, el servidor aplica el descuento de bienvenida y vincula el pedido
+          ...(loggedInCustomer?.token ? { Authorization: `Bearer ${loggedInCustomer.token}` } : {})
+        },
         body: JSON.stringify(orderPayload)
       });
       const data = await res.json();
 
       if (res.ok) {
         setCompletedOrder(data);
+        if (loggedInCustomer && data.memberDiscount > 0) {
+          updateCustomerProfile({ loginDiscountUsed: true });
+        }
         clearCart();
+        if (data.paymentUrl) {
+          // Pago online: ir al checkout seguro de Mercado Pago
+          setIsRedirecting(true);
+          window.location.assign(data.paymentUrl);
+          return;
+        }
         setStep(3); // Go to success step
       } else {
         setErrorMsg(data.message || 'Error al procesar el pedido.');
@@ -183,7 +201,8 @@ const GuestCheckoutModal = () => {
   const getWhatsAppLink = (order) => {
     if (!order) return '#';
     const message = `¡Hola Atelier! Acabo de realizar el pedido #${order._id?.slice(-6).toUpperCase()} por un total de $${order.total?.toLocaleString('es-AR')}. Mi nombre es ${order.customer?.name} y elegí abonar mediante ${order.paymentMethod === 'transferencia' ? 'Transferencia Bancaria' : order.paymentMethod === 'whatsapp' ? 'Coordinación por WhatsApp' : 'Mercado Pago'}.`;
-    return `https://wa.me/5491144556677?text=${encodeURIComponent(message)}`;
+    const waNumber = (whatsappNumber || '').replace(/\D/g, '');
+    return `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
   };
 
   return (
@@ -320,7 +339,7 @@ const GuestCheckoutModal = () => {
                         <FiMapPin size={20} style={{ color: 'var(--color-accent-sage)' }} />
                         <strong>Retiro en Boutique</strong>
                       </div>
-                      <span style={styles.optionDesc}>Recoleta (Av. Alvear 1750) • Sin Cargo</span>
+                      <span style={styles.optionDesc}>{storeAddress} • Sin Cargo</span>
                     </label>
                   </div>
 
@@ -472,9 +491,9 @@ const GuestCheckoutModal = () => {
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                               <strong>Transferencia Bancaria Directa</strong>
-                              <span style={styles.discountBadge}>10% OFF</span>
+                              <span style={styles.discountBadge}>{transferDiscountPercent}% OFF</span>
                             </div>
-                            <p style={styles.paymentSubtext}>Ahorras ${Math.round(rawSubtotal * 0.10).toLocaleString('es-AR')}. Te facilitamos el CBU al confirmar.</p>
+                            <p style={styles.paymentSubtext}>Ahorras ${Math.round(rawSubtotal * (transferDiscountPercent / 100)).toLocaleString('es-AR')}. Te facilitamos el CBU al confirmar.</p>
                           </div>
                         </div>
                         {paymentMethod === 'transferencia' && <FiCheck style={styles.checkIcon} />}
@@ -517,11 +536,17 @@ const GuestCheckoutModal = () => {
 
                     <button
                       onClick={handleSubmitOrder}
-                      disabled={isSubmitting || !stockValidation.valid}
+                      disabled={isSubmitting || isRedirecting || !stockValidation.valid}
                       className="btn-accent"
                       style={styles.submitBtn}
                     >
-                      {isSubmitting ? 'Procesando Pedido...' : `Confirmar Compra • $${finalTotal.toLocaleString('es-AR')}`}
+                      {isRedirecting
+                        ? 'Redirigiendo a Mercado Pago...'
+                        : isSubmitting
+                        ? 'Procesando Pedido...'
+                        : paymentMethod === 'mercadopago'
+                        ? `Pagar con Mercado Pago • $${finalTotal.toLocaleString('es-AR')}`
+                        : `Confirmar Compra • $${finalTotal.toLocaleString('es-AR')}`}
                     </button>
                   </div>
                 </div>
@@ -562,20 +587,14 @@ const GuestCheckoutModal = () => {
                 </div>
                 {memberDiscount > 0 && (
                   <div style={{ ...styles.breakdownRow, color: '#16a34a' }}>
-                    <span>Descuento Miembro (5%)</span>
+                    <span>Descuento Miembro ({loginDiscountPercent}%)</span>
                     <span>−${memberDiscount.toLocaleString('es-AR')}</span>
                   </div>
                 )}
-                {discount > 0 && transferDiscount > 0 && (
+                {transferDiscount > 0 && (
                   <div style={{ ...styles.breakdownRow, color: 'var(--color-accent-alert)' }}>
-                    <span>Descuento Transferencia (10%)</span>
+                    <span>Descuento Transferencia ({transferDiscountPercent}%)</span>
                     <span>−${transferDiscount.toLocaleString('es-AR')}</span>
-                  </div>
-                )}
-                {discount > 0 && transferDiscount === 0 && (
-                  <div style={{ ...styles.breakdownRow, color: 'var(--color-accent-alert)' }}>
-                    <span>Descuento Transferencia (10%)</span>
-                    <span>-${discount.toLocaleString('es-AR')}</span>
                   </div>
                 )}
                 <div style={styles.finalTotalRow}>
@@ -615,7 +634,7 @@ const GuestCheckoutModal = () => {
               </div>
               <div style={styles.orderIdRow}>
                 <span>Método de Pago:</span>
-                <span>{completedOrder?.paymentMethod === 'transferencia' ? 'Transferencia Bancaria (10% OFF)' : completedOrder?.paymentMethod === 'whatsapp' ? 'WhatsApp Boutique' : 'Mercado Pago / Tarjetas'}</span>
+                <span>{completedOrder?.paymentMethod === 'transferencia' ? `Transferencia Bancaria (${transferDiscountPercent}% OFF)` : completedOrder?.paymentMethod === 'whatsapp' ? 'WhatsApp Boutique' : 'Mercado Pago / Tarjetas'}</span>
               </div>
             </div>
 

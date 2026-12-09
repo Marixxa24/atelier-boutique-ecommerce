@@ -5,6 +5,7 @@ import {
   FiFilter, FiSearch, FiSliders, FiTag, 
   FiRotateCcw, FiCheck, FiChevronRight, FiGrid 
 } from 'react-icons/fi';
+import { API_BASE } from '../../config/api';
 
 const COLOR_PALETTE = [
   { name: 'Negro', hex: '#241E1C' },
@@ -45,7 +46,7 @@ const Catalog = () => {
 
       // Fetch Categories
       try {
-        const catRes = await fetch('http://localhost:5000/api/products/categories');
+        const catRes = await fetch(`${API_BASE}/products/categories`);
         if (catRes.ok) {
           const cats = await catRes.json();
           setCategoriesList(['Todas', ...cats]);
@@ -53,7 +54,7 @@ const Catalog = () => {
       } catch (e) {}
 
       // Fetch Products
-      const res = await fetch('http://localhost:5000/api/products?status=Activo');
+      const res = await fetch(`${API_BASE}/products?status=Activo`);
       if (res.ok) {
         const data = await res.json();
         setProducts(data);

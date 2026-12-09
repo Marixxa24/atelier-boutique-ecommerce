@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { GoogleLogin } from '@react-oauth/google';
 import useCustomerAuthStore from '../../store/customerAuthStore';
+import VerifyEmailStep from './VerifyEmailStep';
+import { API_BASE } from '../../config/api';
 import {
   FiX, FiMail, FiLock, FiUser, FiPhone,
   FiCheck, FiAlertCircle, FiEye, FiEyeOff, FiKey
 } from 'react-icons/fi';
-
-const API_BASE = 'http://localhost:5000/api';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -49,6 +49,8 @@ const CustomerAuthModal = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
   const [verifyEmailTarget, setVerifyEmailTarget] = useState('');
+  const [verifyNotice, setVerifyNotice] = useState(null);
+  const [verifyCooldown, setVerifyCooldown] = useState(true);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -74,14 +76,17 @@ const CustomerAuthModal = () => {
     setShowNewPassword(false);
     setVerificationCode('');
     setVerifyEmailTarget('');
+    setVerifyNotice(null);
+    setVerifyCooldown(true);
     setErrorMessage('');
     setSuccessMessage('');
   };
 
   const handleSuccess = (data, message) => {
     setSuccessMessage(message);
+    const { message: _msg, ...customerData } = data;
     setTimeout(() => {
-      loginCustomer(data);
+      loginCustomer(customerData);
       closeAuthModal();
       resetForm();
     }, 700);
@@ -132,17 +137,19 @@ const CustomerAuthModal = () => {
 
       if (res.ok) {
         if (data.requiresVerification) {
-          setSuccessMessage(data.message || 'Código enviado. Revisa tu bandeja de entrada.');
-          setVerifyEmailTarget(data.email || email);
-          openAuthModal('verify');
+          goToVerify(data.email || email, {
+            type: 'success',
+            text: data.message || 'Te enviamos un código de verificación. Revisá tu bandeja de entrada.'
+          }, true);
         } else {
           handleSuccess(data, isLogin ? '¡Sesión iniciada con éxito!' : '¡Cuenta creada con éxito!');
         }
       } else {
-        if (data.unverified) {
-          setErrorMessage(data.message || 'Cuenta no verificada. Ingresa el código.');
-          setVerifyEmailTarget(data.email || email);
-          openAuthModal('verify');
+        if (res.status === 403 && data.unverified) {
+          goToVerify(data.email || email, {
+            type: 'warning',
+            text: data.message || 'Tu cuenta aún no está verificada. Ingresá el código que te enviamos por correo.'
+          }, false);
         } else {
           setErrorMessage(data.message || 'Error en la autenticación.');
         }
@@ -154,56 +161,25 @@ const CustomerAuthModal = () => {
     }
   };
 
-  // ── Verificar código de email ─────────────────────────────────────────────
-  const handleVerify = async (e) => {
-    e.preventDefault();
+  // ── Verificación de email (OTP) ───────────────────────────────────────────
+  const goToVerify = (targetEmail, notice, justSent) => {
     setErrorMessage('');
     setSuccessMessage('');
-    setIsLoading(true);
-
-    try {
-      const res = await fetch(`${API_BASE}/customers/verify-email`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: verifyEmailTarget, code: verificationCode })
-      });
-      const data = await res.json();
-
-      if (res.ok) {
-        handleSuccess(data, '¡Cuenta verificada con éxito!');
-      } else {
-        setErrorMessage(data.message || 'Código incorrecto o expirado.');
-      }
-    } catch {
-      setErrorMessage('Error al verificar el código.');
-    } finally {
-      setIsLoading(false);
-    }
+    setPassword('');
+    setVerifyEmailTarget(targetEmail);
+    setVerifyNotice(notice);
+    setVerifyCooldown(justSent);
+    openAuthModal('verify');
   };
 
-  const handleResendCode = async () => {
-    setErrorMessage('');
-    setSuccessMessage('');
-    setIsLoading(true);
-
-    try {
-      const res = await fetch(`${API_BASE}/customers/resend-code`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: verifyEmailTarget })
-      });
-      const data = await res.json();
-
-      if (res.ok) {
-        setSuccessMessage(data.message || 'Nuevo código enviado.');
-      } else {
-        setErrorMessage(data.message || 'Error al reenviar código.');
-      }
-    } catch {
-      setErrorMessage('Error al reenviar el código.');
-    } finally {
-      setIsLoading(false);
-    }
+  const handleVerified = (data) => {
+    // Guardar sesión exactamente igual que un login normal
+    const { message: _msg, ...customerData } = data;
+    setTimeout(() => {
+      loginCustomer(customerData);
+      closeAuthModal();
+      resetForm();
+    }, 1200);
   };
 
   // ── Recuperar contraseña: solicitar código ───────────────────────────────
@@ -319,7 +295,7 @@ const CustomerAuthModal = () => {
     switch (authModalTab) {
       case 'login':    return 'Accede a tus compras, seguimiento de envíos y promociones exclusivas.';
       case 'register': return 'Únete para una experiencia de compra más ágil, segura y personalizada.';
-      case 'verify':   return `Ingresa el código de 6 dígitos que enviamos a ${maskEmail(verifyEmailTarget)}.`;
+      case 'verify':   return 'Último paso: confirmá tu correo para activar tu cuenta.';
       case 'forgot':   return 'Ingresa tu email y te enviaremos un código para restablecer tu contraseña.';
       case 'reset':    return `Ingresa el código que enviamos a ${maskEmail(verifyEmailTarget)} y tu nueva contraseña.`;
       default:         return '';
@@ -403,47 +379,16 @@ const CustomerAuthModal = () => {
             </>
           )}
 
-          {/* ── Verify Form ─────────────────────────────────── */}
+          {/* ── Verify Form (OTP 6 dígitos) ────────────────────── */}
           {authModalTab === 'verify' && (
-            <form onSubmit={handleVerify} style={styles.form}>
-              <div style={styles.formGroup}>
-                <label style={styles.label}>Código de Verificación (6 dígitos) *</label>
-                <div style={styles.inputWithIcon}>
-                  <FiCheck style={styles.inputIcon} />
-                  <input
-                    id="verify-code"
-                    type="text"
-                    inputMode="numeric"
-                    className="input-field"
-                    placeholder="123456"
-                    value={verificationCode}
-                    onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    required
-                    maxLength={6}
-                    style={{ letterSpacing: '6px', textAlign: 'center', fontSize: '20px', fontWeight: 'bold' }}
-                  />
-                </div>
-              </div>
-
-              <button
-                id="btn-email-auth"
-                type="submit"
-                disabled={isLoading || verificationCode.length < 6}
-                className="btn-primary"
-                style={{ width: '100%', padding: '14px', marginTop: '6px', fontSize: '14px' }}
-              >
-                {isLoading ? 'Verificando...' : 'Verificar Código'}
-              </button>
-
-              <button
-                type="button"
-                onClick={handleResendCode}
-                disabled={isLoading}
-                style={styles.linkBtn}
-              >
-                ¿No recibiste el código? Reenviar
-              </button>
-            </form>
+            <VerifyEmailStep
+              key={verifyEmailTarget}
+              email={verifyEmailTarget}
+              initialNotice={verifyNotice}
+              startCooldown={verifyCooldown}
+              onVerified={handleVerified}
+              onBack={() => { openAuthModal('register'); resetForm(); }}
+            />
           )}
 
           {/* ── Forgot Password Form ─────────────────────────── */}

@@ -35,7 +35,7 @@ const CartPage = () => {
   const { customer, openAuthModal } = useCustomerAuthStore();
   const isLoggedIn = !!customer;
   const loginDiscountUsed = customer?.loginDiscountUsed ?? false;
-  const { freeShippingThreshold, flatShippingCost, loginDiscountPercent } = useSettingsStore();
+  const { freeShippingThreshold, flatShippingCost, loginDiscountPercent, transferDiscountPercent, address: storeAddress } = useSettingsStore();
 
   const [deliveryMethod, setDeliveryMethod] = useState('envio'); // 'envio' | 'retiro'
   const [address, setAddress] = useState({
@@ -314,7 +314,7 @@ const CartPage = () => {
                   <div style={styles.deliveryInfo}>
                     <strong style={{ fontSize: '15px' }}>Retiro en Boutique</strong>
                     <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
-                      📍 Av. Alvear 1750, Recoleta, CABA — Sin cargo
+                      📍 {storeAddress} — Sin cargo
                     </span>
                     <span style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
                       Lun–Sáb 10:00–20:00 • Coordinamos por WhatsApp
@@ -500,7 +500,7 @@ const CartPage = () => {
               </div>
               <div style={styles.policyItem}>
                 <FiCheck size={12} style={{ color: '#16a34a', flexShrink: 0 }} />
-                <span>10% adicional pagando con transferencia</span>
+                <span>{transferDiscountPercent}% adicional pagando con transferencia</span>
               </div>
             </div>
           </div>

@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const crypto = require('crypto');
 const rateLimit = require('express-rate-limit');
 const { OAuth2Client } = require('google-auth-library');
 const Customer = require('../models/Customer');
@@ -34,6 +35,25 @@ const resetLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: { message: 'Demasiados intentos de recuperación. Intenta de nuevo en 15 minutos.' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+// Intentos de código (verificación / recuperación): máximo 10 por IP + email en 15 minutos
+const codeAttemptLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyGenerator: (req) => `${rateLimit.ipKeyGenerator(req.ip)}|${String(req.body?.email || '').toLowerCase().trim()}`,
+  message: { message: 'Demasiados intentos con el código. Esperá 15 minutos o pedí un código nuevo.' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+// Intentos de login: máximo 20 por IP en 15 minutos
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: { message: 'Demasiados intentos de inicio de sesión. Intentá de nuevo en 15 minutos.' },
   standardHeaders: true,
   legacyHeaders: false
 });
@@ -90,7 +110,7 @@ router.post('/register', registerLimiter, async (req, res) => {
     const existingCustomer = await Customer.findOne({ email: cleanEmail });
 
     // Generar código numérico de 6 dígitos con vencimiento a 15 minutos
-    const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const verificationCode = crypto.randomInt(100000, 1000000).toString();
     const verificationExpires = new Date(Date.now() + 15 * 60 * 1000);
 
     if (existingCustomer) {
@@ -146,7 +166,7 @@ router.post('/register', registerLimiter, async (req, res) => {
 // @desc  Valida el código de 6 dígitos y entrega el token JWT
 // @access Public
 // ────────────────────────────────────────────────
-router.post('/verify-email', async (req, res) => {
+router.post('/verify-email', codeAttemptLimiter, async (req, res) => {
   try {
     const { email, code } = req.body;
 
@@ -177,11 +197,8 @@ router.post('/verify-email', async (req, res) => {
     customer.isVerified = true;
     customer.verificationCode = undefined;
     customer.verificationExpires = undefined;
-    // Marcar descuento de bienvenida en la primera verificación
+    // El descuento de bienvenida se consume con la primera compra (ver routes/orders.js)
     const discountJustApplied = !customer.loginDiscountUsed;
-    if (discountJustApplied) {
-      customer.loginDiscountUsed = true;
-    }
     customer.lastLogin = new Date();
     await customer.save();
 
@@ -223,7 +240,7 @@ router.post('/resend-code', resendLimiter, async (req, res) => {
       return res.status(400).json({ message: 'La cuenta ya está verificada' });
     }
 
-    const newCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const newCode = crypto.randomInt(100000, 1000000).toString();
     customer.verificationCode = newCode;
     customer.verificationExpires = new Date(Date.now() + 15 * 60 * 1000);
     await customer.save();
@@ -242,7 +259,7 @@ router.post('/resend-code', resendLimiter, async (req, res) => {
 // @desc  Inicia sesión (Bloquea si la cuenta no fue verificada)
 // @access Public
 // ────────────────────────────────────────────────
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -263,11 +280,8 @@ router.post('/login', async (req, res) => {
         });
       }
 
-      // Marcar descuento de bienvenida como usado en el primer login
+      // El descuento de bienvenida se consume con la primera compra (ver routes/orders.js)
       const discountJustApplied = !customer.loginDiscountUsed;
-      if (discountJustApplied) {
-        customer.loginDiscountUsed = true;
-      }
 
       customer.lastLogin = new Date();
       await customer.save();
@@ -325,7 +339,7 @@ router.post('/forgot-password', resetLimiter, async (req, res) => {
       });
     }
 
-    const resetCode = Math.floor(100000 + Math.random() * 900000).toString();
+    const resetCode = crypto.randomInt(100000, 1000000).toString();
     customer.resetPasswordCode = resetCode;
     customer.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
     await customer.save();
@@ -347,7 +361,7 @@ router.post('/forgot-password', resetLimiter, async (req, res) => {
 // @desc  Resetea la contraseña con el código recibido por email
 // @access Public
 // ────────────────────────────────────────────────
-router.post('/reset-password', async (req, res) => {
+router.post('/reset-password', codeAttemptLimiter, async (req, res) => {
   try {
     const { email, code, newPassword } = req.body;
 
@@ -450,6 +464,7 @@ router.post('/google-login', async (req, res) => {
       address: customer.address,
       ordersCount: customer.ordersCount,
       totalSpent: customer.totalSpent,
+      loginDiscountUsed: customer.loginDiscountUsed,
       token: generateToken(customer._id, 'customer')
     });
   } catch (error) {

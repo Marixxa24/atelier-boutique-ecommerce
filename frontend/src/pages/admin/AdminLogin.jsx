@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import { FiLock, FiMail, FiEye, FiEyeOff, FiAlertCircle, FiArrowRight } from 'react-icons/fi';
+import { API_BASE } from '../../config/api';
 
 const AdminLogin = () => {
   const [email, setEmail] = useState('admin@atelier.com');
@@ -19,7 +20,7 @@ const AdminLogin = () => {
     setError('');
 
     try {
-      const res = await fetch('http://localhost:5000/api/auth/login', {
+      const res = await fetch(`${API_BASE}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -33,7 +34,7 @@ const AdminLogin = () => {
         setError(data.message || 'Credenciales de acceso no válidas.');
       }
     } catch (err) {
-      setError('Error al conectar con el servidor de Atelier. Asegúrate de que el backend esté corriendo en http://localhost:5000');
+      setError('Error al conectar con el servidor de Atelier.');
     } finally {
       setIsLoading(false);
     }
