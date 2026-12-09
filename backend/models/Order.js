@@ -33,6 +33,12 @@ const orderSchema = new mongoose.Schema({
   total: { type: Number, required: true },
   paymentMethod: { type: String, required: true }, // 'mercadopago', 'transferencia', 'whatsapp'
   deliveryMethod: { type: String, required: true }, // 'envio', 'retiro'
+  // Mercado Pago
+  paymentStatus: { type: String }, // estado informado por Mercado Pago (approved, pending, rejected...)
+  mpPreferenceId: { type: String },
+  mpInitPoint: { type: String },
+  mpPaymentId: { type: String },
+  paidAt: { type: Date },
   status: { type: String, enum: ['Pendiente', 'Pagado', 'Enviado', 'Completado', 'Cancelado'], default: 'Pendiente' }
 }, { timestamps: true });
 

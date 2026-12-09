@@ -8,6 +8,7 @@ import Home from './pages/public/Home';
 import Catalog from './pages/public/Catalog';
 import CartPage from './pages/public/CartPage';
 import ProductDetailPage from './pages/public/ProductDetailPage';
+import OrderStatusPage from './pages/public/OrderStatusPage';
 
 // Admin Views
 import AdminLayout from './components/admin/AdminLayout';
@@ -34,6 +35,7 @@ function App() {
           <Route path="catalogo" element={<Catalog />} />
           <Route path="carrito" element={<CartPage />} />
           <Route path="producto/:id" element={<ProductDetailPage />} />
+          <Route path="pedido/:id" element={<OrderStatusPage />} />
         </Route>
 
         {/* Acceso Administrador */}

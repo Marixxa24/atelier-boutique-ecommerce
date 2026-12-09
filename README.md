@@ -19,3 +19,7 @@ ecommerce boutique de indumentaria con estética editorial, carrito lateral inte
 - `NODE_ENV=production` y `CLIENT_URL` con el dominio de la tienda (restringe CORS).
 - `BANK_TRANSFER_INFO` con CBU/alias para que el email de confirmación incluya los datos de transferencia.
 - `ORDER_NOTIFY_EMAIL` para recibir un aviso por cada pedido nuevo.
+- **Mercado Pago (Checkout Pro):** cargá `MP_ACCESS_TOKEN` (Credenciales de tu aplicación en Mercado Pago Developers).
+  Con `API_PUBLIC_URL` (https) Mercado Pago avisa cada pago y el pedido pasa solo a **Pagado**; configurá también
+  `MP_WEBHOOK_SECRET` para validar esos avisos. Sin `MP_ACCESS_TOKEN`, los pedidos con Mercado Pago quedan pendientes
+  y se cobran de forma manual.

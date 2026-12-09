@@ -7,6 +7,7 @@ const Customer = require('../models/Customer');
 const StoreSettings = require('../models/StoreSettings');
 const { protect } = require('../middleware/auth');
 const { sendOrderConfirmationEmail, sendNewOrderNotification } = require('../utils/sendEmail');
+const mercadopago = require('../utils/mercadopago');
 
 // Devuelve el cliente logueado si viene un token de cliente válido (opcional en checkout)
 const getOptionalCustomer = async (req) => {
@@ -183,7 +184,22 @@ router.post('/', async (req, res) => {
       );
     }
 
-    // 7. Emails de confirmación (no bloquean la respuesta si fallan)
+    // 7. Pago online con Mercado Pago (Checkout Pro)
+    let paymentUrl = null;
+    if (payment === 'mercadopago' && mercadopago.isConfigured()) {
+      try {
+        const pref = await mercadopago.createPreference(createdOrder, settings);
+        createdOrder.mpPreferenceId = pref.id;
+        createdOrder.mpInitPoint = pref.init_point;
+        await createdOrder.save();
+        paymentUrl = pref.init_point;
+      } catch (err) {
+        // El pedido queda registrado; la tienda puede enviar el link de pago manualmente
+        console.error('[MercadoPago] Error creando la preferencia:', err.message, err.details || '');
+      }
+    }
+
+    // 8. Emails de confirmación (no bloquean la respuesta si fallan)
     sendOrderConfirmationEmail(createdOrder, settings).catch((e) =>
       console.error('[Email Service] Error enviando confirmación de pedido:', e.message)
     );
@@ -191,7 +207,7 @@ router.post('/', async (req, res) => {
       console.error('[Email Service] Error enviando aviso de nuevo pedido:', e.message)
     );
 
-    res.status(201).json(createdOrder);
+    res.status(201).json({ ...createdOrder.toObject(), paymentUrl });
   } catch (error) {
     console.error('Order creation error:', error);
     res.status(400).json({ message: 'Error al procesar el pedido' });

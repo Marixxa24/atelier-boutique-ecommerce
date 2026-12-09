@@ -148,7 +148,9 @@ const sendOrderConfirmationEmail = async (order, settings = {}) => {
       ? `Para confirmar tu compra, transferí <strong>${money(order.total)}</strong> a:<br /><span style="white-space: pre-line;">${escapeHtml(bankInfo)}</span><br />y envianos el comprobante por WhatsApp${settings.whatsappNumber ? ` al ${escapeHtml(settings.whatsappNumber)}` : ''}.`
       : `Te enviaremos los datos para la transferencia de <strong>${money(order.total)}</strong> por WhatsApp o email.`;
   } else if (order.paymentMethod === 'mercadopago') {
-    nextSteps = 'Te enviaremos el link de pago de Mercado Pago para completar tu compra.';
+    nextSteps = order.mpInitPoint
+      ? `Si todavía no completaste el pago, podés hacerlo desde este link de Mercado Pago:<br /><a href="${escapeHtml(order.mpInitPoint)}" style="color: #382923; font-weight: bold;">Pagar ${money(order.total)} con Mercado Pago</a><br />Te avisamos por email apenas se acredite.`
+      : 'Te enviaremos el link de pago de Mercado Pago para completar tu compra.';
   }
 
   const a = order.customer.address || {};
@@ -202,7 +204,35 @@ const sendNewOrderNotification = async (order) => {
   });
 };
 
+// ── Pago aprobado (Mercado Pago) ────────────────────────────────────────────
+const sendPaymentApprovedEmail = async (order) => {
+  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) return;
+  const transporter = createTransporter();
+  await transporter.sendMail({
+    from: `"Atelier Boutique" <${process.env.EMAIL_USER}>`,
+    to: order.customer.email,
+    subject: `Pago confirmado — pedido #${orderNumber(order)}`,
+    html: `
+      <div style="background-color: #FBF8F3; padding: 32px 20px; font-family: 'Times New Roman', serif; color: #382923; max-width: 560px; margin: 0 auto; border-radius: 12px; border: 1px solid #EBE0D6;">
+        <h1 style="font-size: 24px; letter-spacing: 4px; text-transform: uppercase; text-align: center; margin: 0;">Atelier</h1>
+        <p style="font-size: 15px; text-align: center; margin: 20px 0 8px;">¡Recibimos tu pago, ${escapeHtml(order.customer.name)}!</p>
+        <p style="font-family: Arial, sans-serif; font-size: 13px; text-align: center; color: #7D6E65;">
+          Se acreditaron <strong>${money(order.total)}</strong> del pedido <strong>#${orderNumber(order)}</strong>. Ya estamos preparando tus prendas.
+        </p>
+        <div style="background: #FFFFFF; border: 1px solid #EBE0D6; border-radius: 8px; padding: 16px 18px; margin-top: 16px;">${orderItemsTable(order)}</div>
+      </div>`
+  });
+  const notify = process.env.ORDER_NOTIFY_EMAIL || process.env.EMAIL_USER;
+  await transporter.sendMail({
+    from: `"Atelier Pedidos" <${process.env.EMAIL_USER}>`,
+    to: notify,
+    subject: `Pago aprobado: pedido #${orderNumber(order)} — ${money(order.total)}`,
+    html: `<p style="font-family: Arial, sans-serif;">Mercado Pago aprobó el pago del pedido #${orderNumber(order)} de ${escapeHtml(order.customer.name)}. El pedido quedó como <strong>Pagado</strong>.</p>`
+  });
+};
+
 module.exports = {
+  sendPaymentApprovedEmail,
   sendVerificationEmail,
   sendPasswordResetEmail,
   sendOrderConfirmationEmail,

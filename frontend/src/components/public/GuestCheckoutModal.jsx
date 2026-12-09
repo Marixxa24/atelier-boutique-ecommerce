@@ -22,6 +22,7 @@ const GuestCheckoutModal = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [stockValidation, setStockValidation] = useState({ valid: true, items: [] });
   const [completedOrder, setCompletedOrder] = useState(null);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   // Form State
   const [customer, setCustomer] = useState({
@@ -180,6 +181,12 @@ const GuestCheckoutModal = () => {
           updateCustomerProfile({ loginDiscountUsed: true });
         }
         clearCart();
+        if (data.paymentUrl) {
+          // Pago online: ir al checkout seguro de Mercado Pago
+          setIsRedirecting(true);
+          window.location.assign(data.paymentUrl);
+          return;
+        }
         setStep(3); // Go to success step
       } else {
         setErrorMsg(data.message || 'Error al procesar el pedido.');
@@ -529,11 +536,17 @@ const GuestCheckoutModal = () => {
 
                     <button
                       onClick={handleSubmitOrder}
-                      disabled={isSubmitting || !stockValidation.valid}
+                      disabled={isSubmitting || isRedirecting || !stockValidation.valid}
                       className="btn-accent"
                       style={styles.submitBtn}
                     >
-                      {isSubmitting ? 'Procesando Pedido...' : `Confirmar Compra • $${finalTotal.toLocaleString('es-AR')}`}
+                      {isRedirecting
+                        ? 'Redirigiendo a Mercado Pago...'
+                        : isSubmitting
+                        ? 'Procesando Pedido...'
+                        : paymentMethod === 'mercadopago'
+                        ? `Pagar con Mercado Pago • $${finalTotal.toLocaleString('es-AR')}`
+                        : `Confirmar Compra • $${finalTotal.toLocaleString('es-AR')}`}
                     </button>
                   </div>
                 </div>

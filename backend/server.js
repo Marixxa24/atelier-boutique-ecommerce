@@ -51,6 +51,7 @@ app.use('/api/orders', require('./routes/orders'));
 app.use('/api/stats', require('./routes/stats'));
 app.use('/api/customers', require('./routes/customers'));
 app.use('/api/settings', require('./routes/settings'));
+app.use('/api/payments', require('./routes/payments'));
 
 // Manejo Global de Errores
 app.use((err, req, res, next) => {
