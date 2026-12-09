@@ -3,11 +3,22 @@ const router = express.Router();
 const Admin = require('../models/Admin');
 const generateToken = require('../utils/generateToken');
 const { protect } = require('../middleware/auth');
+const rateLimit = require('express-rate-limit');
+
+// Frena intentos de adivinar la contraseña del panel: 10 intentos fallidos cada 15 minutos por IP
+const adminLoginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  message: { message: 'Demasiados intentos fallidos. Intentá de nuevo en 15 minutos.' },
+  standardHeaders: true,
+  legacyHeaders: false
+});
 
 // @route POST /api/auth/login
 // @desc Auth admin & get token
 // @access Public
-router.post('/login', async (req, res) => {
+router.post('/login', adminLoginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
 
