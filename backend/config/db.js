@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const ensureAdmin = require('../utils/ensureAdmin');
 
 const connectDB = async () => {
   try {
@@ -7,6 +8,9 @@ const connectDB = async () => {
     
     // Confirmación en consola del host conectado y la base de datos activa
     console.log(` MongoDB Conectado: ${conn.connection.host} / BD: ${conn.connection.name}`);
+
+    // Primer arranque: crea el admin desde ADMIN_EMAIL / ADMIN_PASSWORD si no existe
+    await ensureAdmin();
   } catch (error) {
     // Captura fallas de red, credenciales incorrectas o restricciones de IP
     console.error(` Error al conectar a MongoDB: ${error.message}`);
