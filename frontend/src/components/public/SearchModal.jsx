@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FiSearch, FiX, FiArrowRight } from 'react-icons/fi';
+import { API_BASE } from '../../config/api';
 
 const SearchModal = ({ isOpen, onClose, onSelectProduct }) => {
   const [searchTerm, setSearchTerm] = useState('');
@@ -23,7 +24,7 @@ const SearchModal = ({ isOpen, onClose, onSelectProduct }) => {
     const timer = setTimeout(async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(`http://localhost:5000/api/products?search=${encodeURIComponent(searchTerm)}&status=Activo`);
+        const res = await fetch(`${API_BASE}/products?search=${encodeURIComponent(searchTerm)}&status=Activo`);
         const data = await res.json();
         setResults(data);
       } catch (err) {

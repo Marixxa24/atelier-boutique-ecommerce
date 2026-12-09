@@ -6,6 +6,7 @@ import {
   FiAlertTriangle, FiCheckCircle, FiBox, FiTrendingUp, 
   FiX, FiSave, FiTag 
 } from 'react-icons/fi';
+import { API_BASE } from '../../config/api';
 
 const AdminDashboard = () => {
   const [products, setProducts] = useState([]);
@@ -41,7 +42,7 @@ const AdminDashboard = () => {
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       // 1. Fetch Products
-      const prodRes = await fetch('http://localhost:5000/api/products');
+      const prodRes = await fetch(`${API_BASE}/products`);
       if (prodRes.ok) {
         const prodData = await prodRes.json();
         setProducts(prodData);
@@ -49,7 +50,7 @@ const AdminDashboard = () => {
 
       // 2. Fetch Categories
       try {
-        const catRes = await fetch('http://localhost:5000/api/products/categories');
+        const catRes = await fetch(`${API_BASE}/products/categories`);
         if (catRes.ok) {
           const catData = await catRes.json();
           setCategoriesList(['Todas', ...catData]);
@@ -57,7 +58,7 @@ const AdminDashboard = () => {
       } catch (e) {}
 
       // 3. Fetch Stats
-      const statsRes = await fetch('http://localhost:5000/api/stats', { headers });
+      const statsRes = await fetch(`${API_BASE}/stats`, { headers });
       if (statsRes.ok) {
         const statsData = await statsRes.json();
         setStats(statsData);
@@ -89,7 +90,7 @@ const AdminDashboard = () => {
     if (!window.confirm(`¿Estás segura/o de que deseas eliminar permanentemente "${name}"?`)) return;
 
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${id}`, {
+      const res = await fetch(`${API_BASE}/products/${id}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` }
       });
@@ -121,7 +122,7 @@ const AdminDashboard = () => {
     setIsSavingQuickStock(true);
 
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${quickEditProduct._id}`, {
+      const res = await fetch(`${API_BASE}/products/${quickEditProduct._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
+import { API_BASE } from '../config/api';
 
-const API_BASE = 'http://localhost:5000/api';
 
 const useSettingsStore = create((set, get) => ({
   // Valores por defecto mientras se carga o si falla el fetch

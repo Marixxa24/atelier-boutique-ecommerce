@@ -5,8 +5,8 @@ import {
   FiFilter, FiRefreshCw, FiGift, FiClock, FiCheckCircle, FiXCircle
 } from 'react-icons/fi';
 import { FcGoogle } from 'react-icons/fc';
+import { API_BASE } from '../../config/api';
 
-const API_BASE = 'http://localhost:5000/api';
 
 const formatDate = (dateStr) => {
   if (!dateStr) return '—';

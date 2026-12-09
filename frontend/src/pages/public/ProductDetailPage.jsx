@@ -6,8 +6,8 @@ import {
   FiChevronDown, FiChevronUp
 } from 'react-icons/fi';
 import useCartStore from '../../store/cartStore';
+import { API_BASE } from '../../config/api';
 
-const API_BASE = 'http://localhost:5000/api';
 const SIZES_LIST = ['XS', 'S', 'M', 'L', 'XL'];
 
 // ─── Lightbox ────────────────────────────────────────────────

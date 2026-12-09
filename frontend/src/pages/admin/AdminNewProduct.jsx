@@ -6,6 +6,7 @@ import {
   FiSave, FiCheck, FiAlertCircle, FiUploadCloud, 
   FiTag, FiPercent, FiDollarSign, FiX 
 } from 'react-icons/fi';
+import { API_BASE } from '../../config/api';
 
 const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -67,7 +68,7 @@ const AdminNewProduct = () => {
 
   const fetchCategories = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/products/categories');
+      const res = await fetch(`${API_BASE}/products/categories`);
       if (res.ok) {
         const data = await res.json();
         setCategories(Array.from(new Set([...defaultCategoriesList, ...data])));
@@ -79,7 +80,7 @@ const AdminNewProduct = () => {
 
   const fetchProductDetails = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/api/products/${id}`);
+      const res = await fetch(`${API_BASE}/products/${id}`);
       if (res.ok) {
         const data = await res.json();
         const basePrice = data.compareAtPrice || data.price;
@@ -332,8 +333,8 @@ const AdminNewProduct = () => {
 
     try {
       const url = isEditMode
-        ? `http://localhost:5000/api/products/${id}`
-        : 'http://localhost:5000/api/products';
+        ? `${API_BASE}/products/${id}`
+        : `${API_BASE}/products`;
 
       const method = isEditMode ? 'PUT' : 'POST';
 
