@@ -24,27 +24,21 @@ ecommerce boutique de indumentaria con estética editorial, carrito lateral inte
   `MP_WEBHOOK_SECRET` para validar esos avisos. Sin `MP_ACCESS_TOKEN`, los pedidos con Mercado Pago quedan pendientes
   y se cobran de forma manual.
 
-## Publicar en Vercel
+## Publicar (tienda en Vercel, API en Render)
 
-Se usan **dos proyectos de Vercel** que salen del mismo repositorio de GitHub:
+1. **Base de datos:** cluster gratis en MongoDB Atlas. En *Network Access* permití `0.0.0.0/0`
+   (Render y Vercel no tienen IP fija). El connection string va en `MONGO_URI`.
+2. **API en Render:** *New → Web Service* → este repo. *Root Directory* `backend`, *Build Command* `npm install`,
+   *Start Command* `npm start`. Variables: `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `EMAIL_USER`,
+   `EMAIL_PASS`, `GOOGLE_CLIENT_ID`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `BANK_TRANSFER_INFO`,
+   `ORDER_NOTIFY_EMAIL`, y `API_PUBLIC_URL` con la URL que te da Render (ej. `https://atelier-api.onrender.com`).
+   Probá `https://<tu-api>.onrender.com/api/health`.
+   En el plan gratis de Render la API "se duerme" tras 15 minutos sin uso y tarda ~1 minuto en despertar.
+3. **Tienda en Vercel:** *Add New → Project* → este repo, *Root Directory* `frontend` (preset Vite).
+   Variables: `VITE_API_URL=https://<tu-api>.onrender.com/api` y `VITE_GOOGLE_CLIENT_ID`.
+   `frontend/vercel.json` hace que rutas como `/pedido/:id` o `/admin` no den 404 al recargar.
+4. En Render, `CLIENT_URL` = URL de la tienda en Vercel (ej. `https://atelier-boutique.vercel.app`), para CORS
+   y para la vuelta desde Mercado Pago.
+5. Datos iniciales: `MONGO_URI=... npm run seed` desde `backend/` y cambiá la contraseña del admin.
 
-| Proyecto | Root Directory | Qué es |
-|---|---|---|
-| `atelier-api` | `backend` | La API Express (Vercel la detecta sola y la corre como una función) |
-| `atelier-tienda` | `frontend` | La tienda React/Vite (sitio estático; `vercel.json` hace que `/pedido/:id`, `/admin`, etc. no den 404 al recargar) |
-
-1. **Base de datos:** creá un cluster gratis en MongoDB Atlas y, en *Network Access*, permití `0.0.0.0/0`
-   (Vercel no tiene IP fija). Copiá el connection string para `MONGO_URI`.
-2. **API:** en Vercel → *Add New → Project* → importá el repo, *Root Directory* = `backend`. Variables:
-   `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `EMAIL_USER`, `EMAIL_PASS`, `GOOGLE_CLIENT_ID`,
-   `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`, `BANK_TRANSFER_INFO`, `ORDER_NOTIFY_EMAIL`.
-   Cuando tengas la URL (ej. `https://atelier-api.vercel.app`), agregá `API_PUBLIC_URL` con esa URL.
-   Probá `https://atelier-api.vercel.app/api/health`.
-3. **Tienda:** importá el repo de nuevo, *Root Directory* = `frontend`. Variables:
-   `VITE_API_URL=https://atelier-api.vercel.app/api` y `VITE_GOOGLE_CLIENT_ID`.
-4. Volvé a la API y poné `CLIENT_URL` con la URL de la tienda (ej. `https://atelier-tienda.vercel.app`);
-   redeployá la API para que tome el cambio.
-5. Cargá datos: `MONGO_URI=... npm run seed` desde `backend/` en tu compu, y cambiá la contraseña del admin.
-
-Notas: las variables `VITE_*` se leen al compilar, así que después de cambiarlas hay que redeployar la tienda.
-Las funciones de Vercel aceptan cuerpos de hasta 4,5 MB, así que las fotos de productos tienen que pesar menos que eso.
+Las variables `VITE_*` se leen al compilar: si las cambiás, redeployá la tienda en Vercel.
