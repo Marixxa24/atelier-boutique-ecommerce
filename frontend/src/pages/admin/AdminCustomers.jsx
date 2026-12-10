@@ -469,7 +469,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '14px',
-    border: '1px solid rgba(125, 110, 101, 0.08)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)'
   },
   kpiIconWrapper: {
     width: '42px',

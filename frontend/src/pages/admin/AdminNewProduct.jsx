@@ -480,7 +480,7 @@ const AdminNewProduct = () => {
           </div>
 
           {/* Card 2: Apartado de Promociones & Descuentos Especiales */}
-          <div className="card" style={{ ...styles.card, border: formData.isPromo ? '1px solid var(--color-accent-secondary)' : '1px solid rgba(125, 110, 101, 0.08)' }}>
+          <div className="card" style={{ ...styles.card, border: formData.isPromo ? '1px solid var(--color-accent-secondary)' : '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)' }}>
             <div style={styles.promoHeaderRow}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <FiTag size={20} style={{ color: formData.isPromo ? 'var(--color-accent-alert)' : 'var(--color-text-muted)' }} />
@@ -1060,7 +1060,7 @@ const styles = {
   switchKnob: {
     width: '18px',
     height: '18px',
-    backgroundColor: 'white',
+    backgroundColor: 'var(--color-surface)',
     borderRadius: '50%',
     position: 'absolute',
     top: '3px',
@@ -1100,7 +1100,7 @@ const styles = {
     fontWeight: '600',
     borderRadius: 'var(--radius-xs)',
     backgroundColor: 'var(--color-surface)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     color: 'var(--color-text-main)',
     cursor: 'pointer'
   },
@@ -1121,7 +1121,7 @@ const styles = {
     fontWeight: '700',
     borderRadius: '3px',
     backgroundColor: 'var(--color-surface)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     color: 'var(--color-text-muted)',
     cursor: 'pointer'
   },
@@ -1130,7 +1130,7 @@ const styles = {
     padding: '16px',
     backgroundColor: 'var(--color-surface)',
     borderRadius: 'var(--radius-sm)',
-    border: '1px solid rgba(125, 110, 101, 0.12)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)',
     display: 'flex',
     flexDirection: 'column',
     gap: '8px'
@@ -1246,7 +1246,7 @@ const styles = {
     objectFit: 'cover',
     borderRadius: 'var(--radius-xs)',
     cursor: 'pointer',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     transition: 'transform 0.15s ease'
   },
   galleryGrid: {
@@ -1262,7 +1262,7 @@ const styles = {
     aspectRatio: '3/4',
     borderRadius: 'var(--radius-sm)',
     overflow: 'hidden',
-    border: '1px solid rgba(125, 110, 101, 0.15)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)'
   },
   galleryImg: {
     width: '100%',
@@ -1273,7 +1273,7 @@ const styles = {
     position: 'absolute',
     top: '6px',
     right: '6px',
-    backgroundColor: 'rgba(56, 41, 35, 0.75)',
+    backgroundColor: 'color-mix(in srgb, var(--color-text-main) 75%, transparent)',
     color: 'white',
     width: '24px',
     height: '24px',
@@ -1315,7 +1315,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'flex-end',
-    border: '1px solid rgba(125, 110, 101, 0.12)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)'
   },
   quickDistributorBox: {
     backgroundColor: 'var(--color-surface-soft)',
@@ -1331,7 +1331,7 @@ const styles = {
     fontSize: '11px',
     fontWeight: '600',
     backgroundColor: 'var(--color-surface)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     borderRadius: 'var(--radius-xs)',
     color: 'var(--color-text-main)',
     cursor: 'pointer'

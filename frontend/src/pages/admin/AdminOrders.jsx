@@ -309,7 +309,7 @@ const styles = {
     width: '100%',
     padding: '10px 14px 10px 40px',
     borderRadius: 'var(--radius-sm)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     outline: 'none',
     fontSize: '13px',
     backgroundColor: 'var(--color-surface)'
@@ -321,7 +321,7 @@ const styles = {
   select: {
     padding: '10px 16px',
     borderRadius: 'var(--radius-sm)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     backgroundColor: 'var(--color-surface)',
     fontSize: '13px',
     color: 'var(--color-text-main)',
@@ -378,7 +378,7 @@ const styles = {
     padding: '6px 12px',
     fontSize: '12px',
     borderRadius: 'var(--radius-xs)',
-    border: '1px solid rgba(125, 110, 101, 0.25)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 25%, transparent)',
     backgroundColor: 'var(--color-surface)',
     outline: 'none',
     cursor: 'pointer'
@@ -413,7 +413,7 @@ const styles = {
   deliveryBox: {
     marginTop: '12px',
     paddingTop: '12px',
-    borderTop: '1px solid rgba(125, 110, 101, 0.15)',
+    borderTop: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     fontSize: '13px'
   },
   waContactBtn: {
@@ -489,7 +489,7 @@ const styles = {
     fontSize: '16px',
     fontWeight: '700',
     color: 'var(--color-text-main)',
-    borderTop: '1px solid rgba(125, 110, 101, 0.15)',
+    borderTop: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     paddingTop: '8px',
     marginTop: '4px'
   }

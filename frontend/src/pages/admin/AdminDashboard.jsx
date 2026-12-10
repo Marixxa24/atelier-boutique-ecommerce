@@ -503,7 +503,7 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '16px',
-    border: '1px solid rgba(125, 110, 101, 0.08)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)'
   },
   kpiIconWrapper: {
     width: '46px',
@@ -550,7 +550,7 @@ const styles = {
     width: '100%',
     padding: '10px 14px 10px 40px',
     borderRadius: 'var(--radius-sm)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     outline: 'none',
     fontSize: '13px',
     backgroundColor: 'var(--color-surface)'
@@ -562,7 +562,7 @@ const styles = {
   selectFilter: {
     padding: '10px 16px',
     borderRadius: 'var(--radius-sm)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     backgroundColor: 'var(--color-surface)',
     fontSize: '13px',
     color: 'var(--color-text-main)',
@@ -574,7 +574,7 @@ const styles = {
     borderRadius: 'var(--radius-lg)',
     boxShadow: 'var(--shadow-subtle)',
     overflow: 'hidden',
-    border: '1px solid rgba(125, 110, 101, 0.08)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)'
   },
   table: {
     width: '100%',

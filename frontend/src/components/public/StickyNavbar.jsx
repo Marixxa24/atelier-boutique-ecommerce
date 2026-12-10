@@ -134,9 +134,9 @@ const styles = {
     position: 'sticky',
     top: 0,
     zIndex: 900,
-    backgroundColor: 'rgba(251, 248, 243, 0.94)',
+    backgroundColor: 'color-mix(in srgb, var(--color-bg-base) 94%, transparent)',
     backdropFilter: 'blur(12px)',
-    borderBottom: '1px solid rgba(125, 110, 101, 0.12)',
+    borderBottom: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)',
     transition: 'all 0.3s ease'
   },
   topBar: {
@@ -203,8 +203,8 @@ const styles = {
     gap: '8px',
     padding: '8px 14px',
     borderRadius: 'var(--radius-full)',
-    backgroundColor: 'rgba(246, 239, 233, 0.7)',
-    border: '1px solid rgba(125, 110, 101, 0.15)',
+    backgroundColor: 'color-mix(in srgb, var(--color-surface-soft) 70%, transparent)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     color: 'var(--color-text-muted)',
     fontSize: '13px',
     transition: 'all 0.2s ease',
@@ -224,7 +224,7 @@ const styles = {
     color: 'var(--color-text-main)',
     fontSize: '13px',
     fontWeight: '600',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     cursor: 'pointer'
   },
   loginPrompt: {
@@ -240,7 +240,7 @@ const styles = {
     padding: '4px 10px 4px 6px',
     borderRadius: 'var(--radius-full)',
     backgroundColor: 'var(--color-surface-soft)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     cursor: 'pointer'
   },
   userAvatarBadge: {
@@ -268,7 +268,7 @@ const styles = {
     backgroundColor: 'var(--color-surface)',
     borderRadius: 'var(--radius-md)',
     boxShadow: 'var(--shadow-lg)',
-    border: '1px solid rgba(125, 110, 101, 0.12)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)',
     overflow: 'hidden',
     zIndex: 999,
     display: 'flex',

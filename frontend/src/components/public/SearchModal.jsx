@@ -169,7 +169,7 @@ const styles = {
     color: 'var(--color-text-main)',
     padding: '4px 12px',
     borderRadius: 'var(--radius-full)',
-    border: '1px solid rgba(125, 110, 101, 0.15)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     cursor: 'pointer'
   },
   resultsBody: {
@@ -195,7 +195,7 @@ const styles = {
     padding: '10px 14px',
     borderRadius: 'var(--radius-md)',
     backgroundColor: 'var(--color-surface)',
-    border: '1px solid rgba(125, 110, 101, 0.08)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)',
     cursor: 'pointer',
     transition: 'all 0.2s ease'
   },

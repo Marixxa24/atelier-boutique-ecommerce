@@ -41,7 +41,8 @@ router.put('/', protect, async (req, res) => {
       loginDiscountPercent,
       storeName,
       whatsappNumber,
-      address
+      address,
+      theme
     } = req.body;
 
     const settings = await getOrCreateSettings();
@@ -53,6 +54,22 @@ router.put('/', protect, async (req, res) => {
     if (storeName !== undefined)             settings.storeName             = storeName.trim();
     if (whatsappNumber !== undefined)        settings.whatsappNumber        = whatsappNumber.trim();
     if (address !== undefined)               settings.address               = address.trim();
+
+    if (theme !== undefined) {
+      if (!theme || typeof theme !== 'object') {
+        return res.status(400).json({ message: 'La paleta de colores es inválida' });
+      }
+      const allowed = Object.keys(StoreSettings.schema.path('theme').schema.paths);
+      if (!settings.theme) settings.theme = {};
+      for (const key of allowed) {
+        if (theme[key] === undefined) continue;
+        const value = String(theme[key]).trim();
+        if (!/^#[0-9A-Fa-f]{6}$/.test(value)) {
+          return res.status(400).json({ message: `Color inválido en "${key}": usá formato #RRGGBB` });
+        }
+        settings.theme[key] = value.toUpperCase();
+      }
+    }
 
     await settings.save();
 

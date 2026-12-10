@@ -136,7 +136,7 @@ const styles = {
     boxShadow: 'var(--shadow-lg)',
     width: '100%',
     maxWidth: '460px',
-    border: '1px solid rgba(125, 110, 101, 0.12)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)',
     animation: 'modalScaleUp 0.35s ease'
   },
   header: {

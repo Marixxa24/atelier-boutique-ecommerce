@@ -158,7 +158,7 @@ const Home = () => {
 
       {/* 3. Sección: Promociones & Descuentos Especiales */}
       {promoProducts.length > 0 && (
-        <section style={{ ...styles.section, backgroundColor: 'var(--color-bg-base)', borderTop: '1px solid rgba(125, 110, 101, 0.1)' }}>
+        <section style={{ ...styles.section, backgroundColor: 'var(--color-bg-base)', borderTop: '1px solid color-mix(in srgb, var(--color-text-muted) 10%, transparent)' }}>
           <div className="container">
             <div style={styles.sectionHeader}>
               <div style={styles.sectionSubtitleWrapper}>
@@ -281,8 +281,8 @@ const styles = {
   fullCatalogBanner: {
     backgroundColor: 'var(--color-surface-soft)',
     padding: '70px 0',
-    borderTop: '1px solid rgba(125, 110, 101, 0.1)',
-    borderBottom: '1px solid rgba(125, 110, 101, 0.1)'
+    borderTop: '1px solid color-mix(in srgb, var(--color-text-muted) 10%, transparent)',
+    borderBottom: '1px solid color-mix(in srgb, var(--color-text-muted) 10%, transparent)'
   },
   bannerInner: {
     textAlign: 'center',

@@ -1,5 +1,9 @@
 import { create } from 'zustand';
 import { API_BASE } from '../config/api';
+import { applyTheme, cacheTheme, loadCachedTheme } from '../theme/theme';
+
+// Pintar la última paleta conocida antes de que responda la API
+const initialTheme = applyTheme(loadCachedTheme() || undefined);
 
 
 const useSettingsStore = create((set, get) => ({
@@ -11,6 +15,7 @@ const useSettingsStore = create((set, get) => ({
   storeName: 'ATELIER Boutique',
   whatsappNumber: '+54 9 11 4455-6677',
   address: 'Av. Alvear 1750, Recoleta, Buenos Aires',
+  theme: initialTheme,
   isLoaded: false,
 
   // Cargar configuración desde el servidor (pública, sin auth)
@@ -19,7 +24,10 @@ const useSettingsStore = create((set, get) => ({
       const res = await fetch(`${API_BASE}/settings`);
       if (res.ok) {
         const data = await res.json();
+        const theme = applyTheme(data.theme);
+        cacheTheme(theme);
         set({
+          theme,
           freeShippingThreshold: data.freeShippingThreshold ?? 50000,
           flatShippingCost: data.flatShippingCost ?? 3500,
           transferDiscountPercent: data.transferDiscountPercent ?? 10,
@@ -36,6 +44,11 @@ const useSettingsStore = create((set, get) => ({
     }
   },
 
+  // Vista previa en vivo desde el editor del admin (no guarda)
+  previewTheme: (theme) => applyTheme(theme),
+  // Volver a la paleta guardada (al salir del editor sin guardar)
+  resetPreview: () => applyTheme(get().theme),
+
   // Actualizar configuración desde admin (con token)
   saveSettings: async (updatedSettings, token) => {
     const res = await fetch(`${API_BASE}/settings`, {
@@ -46,8 +59,13 @@ const useSettingsStore = create((set, get) => ({
       },
       body: JSON.stringify(updatedSettings)
     });
-    if (!res.ok) throw new Error('Error al guardar configuración');
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || 'Error al guardar configuración');
+    }
     const data = await res.json();
+    const theme = applyTheme(data.settings.theme);
+    cacheTheme(theme);
     // Actualizar el store local inmediatamente
     set({
       freeShippingThreshold: data.settings.freeShippingThreshold,
@@ -56,7 +74,8 @@ const useSettingsStore = create((set, get) => ({
       loginDiscountPercent: data.settings.loginDiscountPercent,
       storeName: data.settings.storeName,
       whatsappNumber: data.settings.whatsappNumber,
-      address: data.settings.address
+      address: data.settings.address,
+      theme
     });
     return data;
   }

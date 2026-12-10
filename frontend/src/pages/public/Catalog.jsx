@@ -259,7 +259,7 @@ const Catalog = () => {
                     style={{
                       ...styles.colorSwatchBtn,
                       backgroundColor: color.hex,
-                      borderColor: isChecked ? 'var(--color-text-main)' : 'rgba(125, 110, 101, 0.2)'
+                      borderColor: isChecked ? 'var(--color-text-main)' : 'color-mix(in srgb, var(--color-text-muted) 20%, transparent)'
                     }}
                     title={color.name}
                   >
@@ -399,7 +399,7 @@ const styles = {
   topHeader: {
     backgroundColor: 'var(--color-surface-soft)',
     padding: '40px 0 32px 0',
-    borderBottom: '1px solid rgba(125, 110, 101, 0.1)',
+    borderBottom: '1px solid color-mix(in srgb, var(--color-text-muted) 10%, transparent)',
     marginBottom: '40px'
   },
   breadcrumb: {
@@ -431,7 +431,7 @@ const styles = {
     padding: '24px',
     borderRadius: 'var(--radius-md)',
     boxShadow: 'var(--shadow-subtle)',
-    border: '1px solid rgba(125, 110, 101, 0.08)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)',
     display: 'flex',
     flexDirection: 'column',
     gap: '24px'
@@ -486,7 +486,7 @@ const styles = {
     backgroundColor: 'var(--color-bg-base)',
     borderRadius: 'var(--radius-sm)',
     cursor: 'pointer',
-    border: '1px solid rgba(184, 29, 36, 0.15)'
+    border: '1px solid color-mix(in srgb, var(--color-accent-alert) 15%, transparent)'
   },
   checkboxInput: {
     width: '18px',
@@ -567,7 +567,7 @@ const styles = {
     fontWeight: '600',
     borderRadius: 'var(--radius-xs)',
     backgroundColor: 'var(--color-bg-base)',
-    border: '1px solid rgba(125, 110, 101, 0.15)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     color: 'var(--color-text-main)',
     cursor: 'pointer'
   },
@@ -601,7 +601,7 @@ const styles = {
     padding: '14px 20px',
     borderRadius: 'var(--radius-md)',
     boxShadow: 'var(--shadow-subtle)',
-    border: '1px solid rgba(125, 110, 101, 0.08)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)'
   },
   resultsCount: {
     fontSize: '13px',
@@ -615,7 +615,7 @@ const styles = {
   sortSelect: {
     padding: '6px 12px',
     borderRadius: 'var(--radius-sm)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     backgroundColor: 'var(--color-surface)',
     fontSize: '13px',
     color: 'var(--color-text-main)',
@@ -647,7 +647,7 @@ const styles = {
     padding: '60px 40px',
     borderRadius: 'var(--radius-lg)',
     textAlign: 'center',
-    border: '1px solid rgba(125, 110, 101, 0.08)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)'
   }
 };
 

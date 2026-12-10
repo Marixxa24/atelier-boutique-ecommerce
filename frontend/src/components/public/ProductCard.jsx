@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiShoppingBag, FiCheck, FiTag } from 'react-icons/fi';
 import useCartStore from '../../store/cartStore';
+import Tilt3D from './Tilt3D';
 
 const SIZES_LIST = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -76,7 +77,8 @@ const ProductCard = ({ product }) => {
         tabIndex={-1}
         aria-label={`Ver detalle de ${product.name}`}
       >
-        <div className="product-image-container">
+        <Tilt3D>
+          <div className="product-image-container">
           <img
             src={imageSrc}
             alt={product.name}
@@ -123,6 +125,7 @@ const ProductCard = ({ product }) => {
             </button>
           </div>
         </div>
+          </Tilt3D>
       </Link>
 
       {/* Info & Selectors */}
@@ -222,7 +225,7 @@ const styles = {
     fontWeight: '800',
     letterSpacing: '0.04em',
     textTransform: 'uppercase',
-    boxShadow: '0 2px 8px rgba(184, 29, 36, 0.3)',
+    boxShadow: '0 2px 8px color-mix(in srgb, var(--color-accent-alert) 30%, transparent)',
     display: 'inline-flex',
     alignItems: 'center'
   },
@@ -289,7 +292,7 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: '6px',
-    borderTop: '1px solid rgba(125, 110, 101, 0.08)'
+    borderTop: '1px solid color-mix(in srgb, var(--color-text-muted) 8%, transparent)'
   },
   selectorLabel: {
     fontSize: '12px',
