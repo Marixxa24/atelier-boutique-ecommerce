@@ -185,12 +185,12 @@ const VerifyEmailStep = ({ email, onVerified, onBack, initialNotice = null, star
   return (
     <form onSubmit={handleVerify} className="flex flex-col gap-5 font-sans" noValidate>
       <div className="flex flex-col items-center text-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-[#FBF8F3] border border-[#EBE0D6] flex items-center justify-center text-[#382923]">
+        <div className="w-12 h-12 rounded-full bg-[var(--color-bg-base)] border border-[var(--color-border)] flex items-center justify-center text-[var(--color-text-main)]">
           <FiMail size={20} />
         </div>
-        <p className="text-sm text-[#7D6E65] leading-relaxed">
+        <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
           Enviamos un código de 6 dígitos a<br />
-          <span className="font-semibold text-[#382923] break-all">{email}</span>
+          <span className="font-semibold text-[var(--color-text-main)] break-all">{email}</span>
         </p>
       </div>
 
@@ -199,7 +199,7 @@ const VerifyEmailStep = ({ email, onVerified, onBack, initialNotice = null, star
           role="status"
           className={`flex items-start gap-2 rounded-lg border px-3 py-2.5 text-[13px] ${
             notice.type === 'warning'
-              ? 'border-[#EBE0D6] bg-[#FBF8F3] text-[#382923]'
+              ? 'border-[var(--color-border)] bg-[var(--color-bg-base)] text-[var(--color-text-main)]'
               : 'border-green-200 bg-green-50 text-green-800'
           }`}
         >
@@ -233,9 +233,9 @@ const VerifyEmailStep = ({ email, onVerified, onBack, initialNotice = null, star
             onKeyDown={(e) => handleKeyDown(i, e)}
             onPaste={(e) => handlePaste(i, e)}
             onFocus={(e) => e.target.select()}
-            className={`w-11 h-14 sm:w-12 sm:h-14 rounded-lg border bg-white text-center text-2xl font-semibold text-[#382923] outline-none transition
-              focus:border-[#382923] focus:ring-1 focus:ring-[#382923] disabled:opacity-60
-              ${error ? 'border-red-300' : 'border-[#EBE0D6]'}`}
+            className={`w-11 h-14 sm:w-12 sm:h-14 rounded-lg border bg-white text-center text-2xl font-semibold text-[var(--color-text-main)] outline-none transition
+              focus:border-[var(--color-text-main)] focus:ring-1 focus:ring-[var(--color-text-main)] disabled:opacity-60
+              ${error ? 'border-red-300' : 'border-[var(--color-border)]'}`}
           />
         ))}
       </fieldset>
@@ -243,7 +243,7 @@ const VerifyEmailStep = ({ email, onVerified, onBack, initialNotice = null, star
       <button
         type="submit"
         disabled={!isComplete || isVerifying || verified}
-        className="w-full rounded-lg bg-[#382923] py-3.5 text-[13px] font-semibold tracking-[0.12em] text-white transition hover:bg-[#261C18] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[#382923]"
+        className="w-full rounded-lg bg-[var(--color-text-main)] py-3.5 text-[13px] font-semibold tracking-[0.12em] text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-[var(--color-text-main)]"
       >
         {isVerifying ? (
           <span className="inline-flex items-center justify-center gap-2">
@@ -254,12 +254,12 @@ const VerifyEmailStep = ({ email, onVerified, onBack, initialNotice = null, star
       </button>
 
       <div className="flex flex-col items-center gap-2 text-[13px]">
-        <span className="text-[#7D6E65]">¿No recibiste el código? Revisá también la carpeta de spam.</span>
+        <span className="text-[var(--color-text-muted)]">¿No recibiste el código? Revisá también la carpeta de spam.</span>
         <button
           type="button"
           onClick={handleResend}
           disabled={cooldown > 0 || isResending || verified}
-          className="font-semibold text-[#382923] underline underline-offset-4 decoration-[#EBE0D6] hover:decoration-[#382923] disabled:cursor-not-allowed disabled:text-[#7D6E65] disabled:no-underline"
+          className="font-semibold text-[var(--color-text-main)] underline underline-offset-4 decoration-[var(--color-border)] hover:decoration-[var(--color-text-main)] disabled:cursor-not-allowed disabled:text-[var(--color-text-muted)] disabled:no-underline"
         >
           {isResending
             ? 'Reenviando...'
@@ -268,7 +268,7 @@ const VerifyEmailStep = ({ email, onVerified, onBack, initialNotice = null, star
             : 'Reenviar código'}
         </button>
         {onBack && !verified && (
-          <button type="button" onClick={onBack} className="mt-1 text-[#7D6E65] hover:text-[#382923]">
+          <button type="button" onClick={onBack} className="mt-1 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]">
             ← Usar otro correo
           </button>
         )}

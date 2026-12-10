@@ -76,7 +76,7 @@ const HeroCarousel = ({ onExploreClick }) => {
           key={s.id}
           style={{
             ...styles.slideBackground,
-            backgroundImage: `linear-gradient(to right, rgba(56, 41, 35, 0.72) 0%, rgba(56, 41, 35, 0.35) 60%, rgba(56, 41, 35, 0.1) 100%), url(${s.image})`,
+            backgroundImage: `linear-gradient(to right, color-mix(in srgb, var(--color-text-main) 72%, transparent) 0%, color-mix(in srgb, var(--color-text-main) 35%, transparent) 60%, color-mix(in srgb, var(--color-text-main) 10%, transparent) 100%), url(${s.image})`,
             opacity: index === currentSlide ? 1 : 0,
             transform: index === currentSlide ? 'scale(1)' : 'scale(1.04)',
             transition: 'opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -210,7 +210,7 @@ const styles = {
     fontWeight: '600',
     letterSpacing: '0.08em',
     textTransform: 'uppercase',
-    color: '#FBF8F3',
+    color: 'var(--color-bg-base)',
     marginBottom: '20px'
   },
   dot: {

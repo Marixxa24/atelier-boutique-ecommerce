@@ -600,7 +600,7 @@ const styles = {
   },
   memberCard: {
     backgroundColor: 'var(--color-surface-soft)',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     borderRadius: 'var(--radius-md)',
     padding: '16px 20px',
     display: 'flex',
@@ -704,7 +704,7 @@ const styles = {
   stepper: {
     display: 'inline-flex',
     alignItems: 'center',
-    border: '1px solid rgba(125, 110, 101, 0.25)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 25%, transparent)',
     borderRadius: 'var(--radius-xs)'
   },
   stepBtn: {
@@ -867,7 +867,7 @@ const styles = {
   },
   freeShipTrack: {
     height: '6px',
-    backgroundColor: 'rgba(125, 110, 101, 0.15)',
+    backgroundColor: 'color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     borderRadius: '3px',
     overflow: 'hidden'
   },

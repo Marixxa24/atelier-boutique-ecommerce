@@ -62,37 +62,37 @@ const OrderStatusPage = () => {
   }
 
   return (
-    <section className="min-h-[70vh] bg-[#FBF8F3] px-5 py-16 font-sans">
-      <div className="mx-auto max-w-md rounded-2xl border border-[#EBE0D6] bg-white p-8 text-center">
+    <section className="min-h-[70vh] bg-[var(--color-bg-base)] px-5 py-16 font-sans">
+      <div className="mx-auto max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-8 text-center">
         {error ? (
           <>
-            <h1 className="font-serif text-3xl text-[#382923]">Pedido no encontrado</h1>
-            <p className="mt-3 text-sm text-[#7D6E65]">{error}</p>
+            <h1 className="font-serif text-3xl text-[var(--color-text-main)]">Pedido no encontrado</h1>
+            <p className="mt-3 text-sm text-[var(--color-text-muted)]">{error}</p>
           </>
         ) : !order ? (
-          <p className="text-sm text-[#7D6E65]">Cargando tu pedido...</p>
+          <p className="text-sm text-[var(--color-text-muted)]">Cargando tu pedido...</p>
         ) : (
           <>
             <div
               className={`mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full border ${
-                isRejected ? 'border-red-200 bg-red-50 text-red-700' : 'border-[#EBE0D6] bg-[#FBF8F3] text-[#382923]'
+                isRejected ? 'border-red-200 bg-red-50 text-red-700' : 'border-[var(--color-border)] bg-[var(--color-bg-base)] text-[var(--color-text-main)]'
               }`}
             >
               {icon}
             </div>
-            <h1 className="font-serif text-3xl text-[#382923]">{title}</h1>
-            <p className="mt-3 text-sm leading-relaxed text-[#7D6E65]">{text}</p>
+            <h1 className="font-serif text-3xl text-[var(--color-text-main)]">{title}</h1>
+            <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-muted)]">{text}</p>
 
-            <div className="mt-6 rounded-lg border border-[#EBE0D6] bg-[#FBF8F3] px-4 py-3 text-sm text-[#382923]">
-              <div className="flex justify-between"><span className="text-[#7D6E65]">Pedido</span><strong>#{order.number}</strong></div>
-              <div className="mt-1 flex justify-between"><span className="text-[#7D6E65]">Total</span><strong>${Number(order.total).toLocaleString('es-AR')}</strong></div>
+            <div className="mt-6 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg-base)] px-4 py-3 text-sm text-[var(--color-text-main)]">
+              <div className="flex justify-between"><span className="text-[var(--color-text-muted)]">Pedido</span><strong>#{order.number}</strong></div>
+              <div className="mt-1 flex justify-between"><span className="text-[var(--color-text-muted)]">Total</span><strong>${Number(order.total).toLocaleString('es-AR')}</strong></div>
             </div>
 
             <div className="mt-6 flex flex-col gap-3">
               {isRejected && order.paymentUrl && (
                 <a
                   href={order.paymentUrl}
-                  className="w-full rounded-lg bg-[#382923] py-3.5 text-[13px] font-semibold tracking-[0.12em] text-white transition hover:bg-[#261C18]"
+                  className="w-full rounded-lg bg-[var(--color-text-main)] py-3.5 text-[13px] font-semibold tracking-[0.12em] text-[var(--color-on-primary)] transition hover:bg-[var(--color-primary-hover)]"
                 >
                   REINTENTAR PAGO
                 </a>
@@ -102,12 +102,12 @@ const OrderStatusPage = () => {
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full rounded-lg border border-[#EBE0D6] py-3 text-[13px] font-semibold text-[#382923] hover:border-[#382923]"
+                  className="w-full rounded-lg border border-[var(--color-border)] py-3 text-[13px] font-semibold text-[var(--color-text-main)] hover:border-[var(--color-text-main)]"
                 >
                   Escribirnos por WhatsApp
                 </a>
               )}
-              <Link to="/catalogo" className="text-[13px] text-[#7D6E65] underline underline-offset-4 hover:text-[#382923]">
+              <Link to="/catalogo" className="text-[13px] text-[var(--color-text-muted)] underline underline-offset-4 hover:text-[var(--color-text-main)]">
                 Seguir comprando
               </Link>
             </div>

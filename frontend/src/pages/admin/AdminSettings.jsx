@@ -2,10 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { FiSave, FiCheck, FiLoader, FiPercent, FiTruck, FiPhone, FiMapPin, FiShoppingBag } from 'react-icons/fi';
 import useAuthStore from '../../store/authStore';
 import useSettingsStore from '../../store/settingsStore';
+import BrandColorsCard from '../../components/admin/BrandColorsCard';
+import { normalizeTheme } from '../../theme/theme';
 
 const AdminSettings = () => {
   const token = useAuthStore((state) => state.admin?.token);
-  const { fetchSettings, saveSettings, isLoaded } = useSettingsStore();
+  const { fetchSettings, saveSettings, isLoaded, previewTheme, resetPreview } = useSettingsStore();
+  const [theme, setTheme] = useState(() => normalizeTheme(useSettingsStore.getState().theme));
 
   const [form, setForm] = useState({
     storeName: '',
@@ -34,9 +37,18 @@ const AdminSettings = () => {
         loginDiscountPercent: String(s.loginDiscountPercent),
         address: s.address
       });
+      setTheme(normalizeTheme(s.theme));
     };
     loadSettings();
+    // Si se sale sin guardar, volver a los colores guardados
+    return () => resetPreview();
   }, []);
+
+  const handleThemeChange = (next) => {
+    setTheme(next);
+    previewTheme(next);
+    setStatus('idle');
+  };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -48,12 +60,14 @@ const AdminSettings = () => {
     setStatus('saving');
     setErrorMsg('');
     try {
-      await saveSettings(form, token);
+      const invalid = Object.values(theme).some((v) => !/^#[0-9a-fA-F]{6}$/.test(v));
+      if (invalid) throw new Error('Revisá los colores: usá formato #RRGGBB');
+      await saveSettings({ ...form, theme }, token);
       setStatus('saved');
       setTimeout(() => setStatus('idle'), 3000);
     } catch (err) {
       setStatus('error');
-      setErrorMsg('No se pudo guardar la configuración. Intentá de nuevo.');
+      setErrorMsg(err.message || 'No se pudo guardar la configuración. Intentá de nuevo.');
     }
   };
 
@@ -114,6 +128,9 @@ const AdminSettings = () => {
               placeholder="+54 9 11 4455-6677" />
           </div>
         </div>
+
+        {/* Colores de la marca */}
+        <BrandColorsCard theme={theme} onChange={handleThemeChange} />
 
         {/* Logística de envíos */}
         <div className="card" style={{ padding: '28px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -258,7 +275,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '12px',
-    border: '1px solid rgba(125, 110, 101, 0.12)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)'
   },
   previewGrid: {
     display: 'grid',

@@ -737,7 +737,7 @@ const styles = {
     height: '24px',
     borderRadius: '50%',
     backgroundColor: 'var(--color-surface)',
-    border: '1px solid rgba(125, 110, 101, 0.3)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 30%, transparent)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -746,7 +746,7 @@ const styles = {
   stepConnector: {
     width: '40px',
     height: '1px',
-    backgroundColor: 'rgba(125, 110, 101, 0.25)'
+    backgroundColor: 'color-mix(in srgb, var(--color-text-muted) 25%, transparent)'
   },
   alertError: {
     margin: '16px 28px 0 28px',
@@ -811,7 +811,7 @@ const styles = {
   },
   optionCard: {
     padding: '14px',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     borderRadius: 'var(--radius-sm)',
     cursor: 'pointer',
     display: 'flex',
@@ -823,7 +823,7 @@ const styles = {
   optionCardActive: {
     borderColor: 'var(--color-text-main)',
     backgroundColor: 'var(--color-bg-base)',
-    boxShadow: '0 2px 8px rgba(56, 41, 35, 0.08)'
+    boxShadow: '0 2px 8px color-mix(in srgb, var(--color-text-main) 8%, transparent)'
   },
   optionHeader: {
     display: 'flex',
@@ -849,7 +849,7 @@ const styles = {
   },
   paymentCard: {
     padding: '16px',
-    border: '1px solid rgba(125, 110, 101, 0.2)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 20%, transparent)',
     borderRadius: 'var(--radius-md)',
     cursor: 'pointer',
     transition: 'all 0.2s ease',
@@ -858,7 +858,7 @@ const styles = {
   paymentCardActive: {
     borderColor: 'var(--color-text-main)',
     backgroundColor: 'var(--color-bg-base)',
-    boxShadow: '0 2px 10px rgba(56, 41, 35, 0.08)'
+    boxShadow: '0 2px 10px color-mix(in srgb, var(--color-text-main) 8%, transparent)'
   },
   paymentCardHeader: {
     display: 'flex',
@@ -966,7 +966,7 @@ const styles = {
     marginTop: '2px'
   },
   breakdownBox: {
-    borderTop: '1px solid rgba(125, 110, 101, 0.15)',
+    borderTop: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     paddingTop: '16px',
     display: 'flex',
     flexDirection: 'column',
@@ -984,7 +984,7 @@ const styles = {
     fontSize: '16px',
     fontWeight: '700',
     paddingTop: '12px',
-    borderTop: '1px solid rgba(125, 110, 101, 0.15)',
+    borderTop: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     color: 'var(--color-text-main)',
     marginTop: '4px'
   },
@@ -1039,7 +1039,7 @@ const styles = {
     flexDirection: 'column',
     gap: '10px',
     marginBottom: '32px',
-    border: '1px solid rgba(125, 110, 101, 0.12)'
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)'
   },
   orderIdRow: {
     display: 'flex',

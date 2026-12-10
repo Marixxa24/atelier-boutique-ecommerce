@@ -99,7 +99,7 @@ const styles = {
   sidebar: {
     width: '280px',
     backgroundColor: 'var(--color-surface)',
-    borderRight: '1px solid rgba(125, 110, 101, 0.12)',
+    borderRight: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)',
     display: 'flex',
     flexDirection: 'column',
     padding: '28px 20px',
@@ -168,7 +168,7 @@ const styles = {
     backgroundColor: 'var(--color-surface-soft)',
     color: 'var(--color-text-main)',
     fontWeight: '700',
-    boxShadow: '0 2px 6px rgba(56, 41, 35, 0.05)'
+    boxShadow: '0 2px 6px color-mix(in srgb, var(--color-text-main) 5%, transparent)'
   },
   footerSection: {
     borderTop: '1px solid var(--color-surface-soft)',

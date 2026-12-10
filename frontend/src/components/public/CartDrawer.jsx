@@ -87,9 +87,9 @@ const CartDrawer = () => {
               loginDiscountUsed ? (
                 // Descuento ya fue usado
                 <>
-                  <FiCheck size={16} style={{ color: '#7D6E65', flexShrink: 0 }} />
+                  <FiCheck size={16} style={{ color: 'var(--color-text-muted)', flexShrink: 0 }} />
                   <div style={styles.nudgeText}>
-                    <strong style={{ color: '#7D6E65' }}>Bienvenida de nuevo, {customer.name?.split(' ')[0]}</strong>
+                    <strong style={{ color: 'var(--color-text-muted)' }}>Bienvenida de nuevo, {customer.name?.split(' ')[0]}</strong>
                     <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
                       El descuento de bienvenida ya fue aplicado en tu primer acceso.
                     </span>
@@ -289,7 +289,7 @@ const styles = {
   shippingBarContainer: {
     padding: '14px 24px',
     backgroundColor: 'var(--color-bg-base)',
-    borderBottom: '1px solid rgba(125, 110, 101, 0.1)'
+    borderBottom: '1px solid color-mix(in srgb, var(--color-text-muted) 10%, transparent)'
   },
   shippingTextRow: {
     display: 'flex',
@@ -305,7 +305,7 @@ const styles = {
   progressBarTrack: {
     width: '100%',
     height: '6px',
-    backgroundColor: 'rgba(125, 110, 101, 0.15)',
+    backgroundColor: 'color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     borderRadius: '3px',
     overflow: 'hidden'
   },
@@ -336,7 +336,7 @@ const styles = {
     margin: '0',
     padding: '12px 20px',
     backgroundColor: 'var(--color-surface-soft)',
-    borderBottom: '1px solid rgba(125, 110, 101, 0.15)',
+    borderBottom: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     display: 'flex',
     alignItems: 'center',
     gap: '10px'
@@ -447,7 +447,7 @@ const styles = {
   stepper: {
     display: 'inline-flex',
     alignItems: 'center',
-    border: '1px solid rgba(125, 110, 101, 0.25)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 25%, transparent)',
     borderRadius: 'var(--radius-xs)',
     backgroundColor: 'var(--color-surface)'
   },
@@ -475,7 +475,7 @@ const styles = {
     padding: '20px 24px 24px',
     backgroundColor: 'var(--color-surface)',
     borderTop: '1px solid var(--color-surface-soft)',
-    boxShadow: '0 -4px 20px rgba(56, 41, 35, 0.05)'
+    boxShadow: '0 -4px 20px color-mix(in srgb, var(--color-text-main) 5%, transparent)'
   },
   summaryBreakdown: {
     display: 'flex',

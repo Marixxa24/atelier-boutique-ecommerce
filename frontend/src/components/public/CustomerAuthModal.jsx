@@ -731,7 +731,7 @@ const styles = {
   dividerLine: {
     flex: 1,
     height: '1px',
-    backgroundColor: 'rgba(125, 110, 101, 0.15)'
+    backgroundColor: 'color-mix(in srgb, var(--color-text-muted) 15%, transparent)'
   },
   dividerText: {
     padding: '0 10px',

@@ -168,7 +168,7 @@ const styles = {
   },
   featuresBar: {
     backgroundColor: 'var(--color-bg-alt)',
-    borderBottom: '1px solid rgba(125, 110, 101, 0.1)',
+    borderBottom: '1px solid color-mix(in srgb, var(--color-text-muted) 10%, transparent)',
     padding: '32px 0'
   },
   featuresGrid: {
@@ -277,7 +277,7 @@ const styles = {
     flex: 1,
     padding: '10px 14px',
     borderRadius: 'var(--radius-sm)',
-    border: '1px solid rgba(125, 110, 101, 0.25)',
+    border: '1px solid color-mix(in srgb, var(--color-text-muted) 25%, transparent)',
     fontSize: '13px',
     outline: 'none',
     backgroundColor: 'var(--color-bg-base)'
