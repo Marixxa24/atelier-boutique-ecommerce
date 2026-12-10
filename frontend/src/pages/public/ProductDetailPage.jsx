@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import Viewer3D from '../../components/public/Viewer3D';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   FiShoppingBag, FiCheck, FiHeart, FiTag,
@@ -30,7 +31,7 @@ const Lightbox = ({ images, activeIdx, onClose, onNav }) => (
           <button
             key={i}
             onClick={(e) => { e.stopPropagation(); onNav(i); }}
-            className={`w-2 h-2 rounded-full transition-opacity ${i === activeIdx ? 'bg-white opacity-100' : 'bg-white opacity-40'}`}
+            className={`w-2 h-2 rounded-full transition-opacity ${i === activeIdx ? 'bg-[var(--color-surface)] opacity-100' : 'bg-[var(--color-surface)] opacity-40'}`}
             aria-label={`Imagen ${i + 1}`}
           />
         ))}
@@ -104,6 +105,7 @@ const ProductDetailPage = () => {
   const [error, setError] = useState('');
 
   const [activeImg, setActiveImg] = useState(0);
+  const [view3d, setView3d] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedSize, setSelectedSize] = useState('');
@@ -252,18 +254,41 @@ const ProductDetailPage = () => {
 
             {/* Main Image */}
             <div className="relative flex-1 aspect-[4/5] bg-[var(--color-surface-soft)] rounded-2xl overflow-hidden shadow-sm order-1 md:order-2 group">
-              <img
-                src={images[activeImg]}
-                alt={`${product.name} — ${currentColor.color}`}
-                className="w-full h-full object-cover transition-opacity duration-300"
-              />
+              {view3d ? (
+                <Viewer3D
+                  images={images}
+                  alt={product.name}
+                  onSelect={(i) => { setActiveImg(i); setView3d(false); }}
+                />
+              ) : (
+                <img
+                  src={images[activeImg]}
+                  alt={`${product.name} — ${currentColor.color}`}
+                  className="w-full h-full object-cover transition-opacity duration-300"
+                />
+              )}
+
+              {/* Selector Foto / 3D */}
+              <div className="absolute top-4 right-4 z-10 flex p-1 rounded-full bg-[color-mix(in_srgb,var(--color-surface)_80%,transparent)] backdrop-blur-md shadow-md text-[11px] font-bold tracking-wider">
+                {[{ v: false, label: 'FOTO' }, { v: true, label: '3D' }].map(({ v, label }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => setView3d(v)}
+                    aria-pressed={view3d === v}
+                    className={`px-3 py-1.5 rounded-full transition-colors ${view3d === v ? 'bg-[var(--color-text-main)] text-[var(--color-on-primary)]' : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-main)]'}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               
               {/* Badges */}
-              <div className="absolute top-4 left-4 flex flex-col gap-2">
+              <div className={`absolute top-4 left-4 flex flex-col gap-2 pointer-events-none ${view3d ? 'hidden' : ''}`}>
                 <span className="bg-[var(--color-text-main)] text-[var(--color-on-primary)] text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full shadow-lg">
                   EDICIÓN LIMITADA
                 </span>
-                <span className="bg-white/90 backdrop-blur-sm text-[var(--color-text-main)] text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full shadow-sm">
+                <span className="bg-[color-mix(in_srgb,var(--color-surface)_90%,transparent)] backdrop-blur-sm text-[var(--color-text-main)] text-[10px] uppercase tracking-widest font-bold px-3 py-1.5 rounded-full shadow-sm">
                   100% LINO ORGÁNICO
                 </span>
               </div>
@@ -271,7 +296,7 @@ const ProductDetailPage = () => {
               {/* Zoom BTN */}
               <button
                 onClick={() => setLightboxOpen(true)}
-                className="absolute bottom-5 right-5 w-10 h-10 bg-white/70 backdrop-blur-md text-[var(--color-text-main)] rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-white"
+                className={`${view3d ? 'hidden' : 'flex'} absolute bottom-5 right-5 w-10 h-10 bg-[color-mix(in_srgb,var(--color-surface)_70%,transparent)] backdrop-blur-md text-[var(--color-text-main)] rounded-full items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-[var(--color-surface)]`}
                 aria-label="Pantalla completa"
               >
                 <FiZoomIn size={18} />
@@ -415,7 +440,7 @@ const ProductDetailPage = () => {
 
         {/* ── Central Section: Fabric Manifesto ── */}
         <section className="max-w-7xl mx-auto px-6 mt-28 mb-28">
-          <div className="bg-white rounded-[2rem] p-10 md:p-16 shadow-sm border border-[var(--color-border)] flex flex-col md:flex-row gap-12 items-center">
+          <div className="bg-[var(--color-surface)] rounded-[2rem] p-10 md:p-16 shadow-sm border border-[var(--color-border)] flex flex-col md:flex-row gap-12 items-center">
             <div className="flex-1">
               <span className="text-[11px] uppercase tracking-widest text-[var(--color-text-muted)] font-semibold mb-4 block">MANIFIESTO TELA</span>
               <h2 className="font-serif text-4xl md:text-5xl text-[var(--color-text-main)] font-semibold leading-tight mb-6">Evoluciona con cada lavado.</h2>

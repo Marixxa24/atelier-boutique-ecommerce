@@ -63,7 +63,7 @@ const OrderStatusPage = () => {
 
   return (
     <section className="min-h-[70vh] bg-[var(--color-bg-base)] px-5 py-16 font-sans">
-      <div className="mx-auto max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-8 text-center">
+      <div className="mx-auto max-w-md rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-8 text-center">
         {error ? (
           <>
             <h1 className="font-serif text-3xl text-[var(--color-text-main)]">Pedido no encontrado</h1>

@@ -1060,7 +1060,7 @@ const styles = {
   switchKnob: {
     width: '18px',
     height: '18px',
-    backgroundColor: 'white',
+    backgroundColor: 'var(--color-surface)',
     borderRadius: '50%',
     position: 'absolute',
     top: '3px',

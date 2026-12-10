@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiShoppingBag, FiCheck, FiTag } from 'react-icons/fi';
 import useCartStore from '../../store/cartStore';
+import Tilt3D from './Tilt3D';
 
 const SIZES_LIST = ['XS', 'S', 'M', 'L', 'XL'];
 
@@ -76,7 +77,8 @@ const ProductCard = ({ product }) => {
         tabIndex={-1}
         aria-label={`Ver detalle de ${product.name}`}
       >
-        <div className="product-image-container">
+        <Tilt3D>
+          <div className="product-image-container">
           <img
             src={imageSrc}
             alt={product.name}
@@ -123,6 +125,7 @@ const ProductCard = ({ product }) => {
             </button>
           </div>
         </div>
+          </Tilt3D>
       </Link>
 
       {/* Info & Selectors */}

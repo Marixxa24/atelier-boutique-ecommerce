@@ -233,7 +233,7 @@ const VerifyEmailStep = ({ email, onVerified, onBack, initialNotice = null, star
             onKeyDown={(e) => handleKeyDown(i, e)}
             onPaste={(e) => handlePaste(i, e)}
             onFocus={(e) => e.target.select()}
-            className={`w-11 h-14 sm:w-12 sm:h-14 rounded-lg border bg-white text-center text-2xl font-semibold text-[var(--color-text-main)] outline-none transition
+            className={`w-11 h-14 sm:w-12 sm:h-14 rounded-lg border bg-[var(--color-surface)] text-center text-2xl font-semibold text-[var(--color-text-main)] outline-none transition
               focus:border-[var(--color-text-main)] focus:ring-1 focus:ring-[var(--color-text-main)] disabled:opacity-60
               ${error ? 'border-red-300' : 'border-[var(--color-border)]'}`}
           />

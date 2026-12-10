@@ -134,7 +134,7 @@ const styles = {
     position: 'sticky',
     top: 0,
     zIndex: 900,
-    backgroundColor: 'rgba(251, 248, 243, 0.94)',
+    backgroundColor: 'color-mix(in srgb, var(--color-bg-base) 94%, transparent)',
     backdropFilter: 'blur(12px)',
     borderBottom: '1px solid color-mix(in srgb, var(--color-text-muted) 12%, transparent)',
     transition: 'all 0.3s ease'
@@ -203,7 +203,7 @@ const styles = {
     gap: '8px',
     padding: '8px 14px',
     borderRadius: 'var(--radius-full)',
-    backgroundColor: 'rgba(246, 239, 233, 0.7)',
+    backgroundColor: 'color-mix(in srgb, var(--color-surface-soft) 70%, transparent)',
     border: '1px solid color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
     color: 'var(--color-text-muted)',
     fontSize: '13px',

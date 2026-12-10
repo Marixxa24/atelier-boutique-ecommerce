@@ -27,19 +27,25 @@ export const THEME_FIELDS = [
 ];
 
 // Paletas sugeridas para empezar rápido.
+// Paletas sugeridas. Las cuatro pastel/oscuro vienen del diseño "Coco La Rioja —
+// Tienda 3D" de Stitch (valores tomados de la pantalla).
 export const THEME_PRESETS = [
   { name: 'Atelier (original)', theme: DEFAULT_THEME },
   {
-    name: 'Salvia',
-    theme: { background: '#F6F7F2', surface: '#FFFFFF', surfaceSoft: '#E9EDE3', primary: '#2F3B2C', primaryHover: '#1F281D', textMuted: '#6B7565', border: '#DDE3D5', accent: '#8A9A86', alert: '#B0413E' },
+    name: 'Rosa Pastel',
+    theme: { background: '#FCF8F7', surface: '#FFFFFF', surfaceSoft: '#F6E8EB', primary: '#735A5E', primaryHover: '#5C4649', textMuted: '#8E7C80', border: '#EEDFE2', accent: '#798A80', alert: '#D2607A' },
   },
   {
-    name: 'Rosa empolvado',
-    theme: { background: '#FCF6F5', surface: '#FFFFFF', surfaceSoft: '#F6E6E4', primary: '#5A2E3A', primaryHover: '#43212B', textMuted: '#8C6F74', border: '#EFDCDA', accent: '#D49A9A', alert: '#B3243B' },
+    name: 'Salvia Pastel',
+    theme: { background: '#F6F9F6', surface: '#FFFFFF', surfaceSoft: '#E3EFE6', primary: '#4A5F52', primaryHover: '#384A3F', textMuted: '#77887C', border: '#D8E6DC', accent: '#E5B7C1', alert: '#C2525F' },
   },
   {
-    name: 'Noche',
-    theme: { background: '#16130F', surface: '#211D18', surfaceSoft: '#2B2620', primary: '#E8D9C4', primaryHover: '#F5EBDD', textMuted: '#A69A8B', border: '#3A332B', accent: '#C9A27A', alert: '#E0565B' },
+    name: 'Lavanda Pastel',
+    theme: { background: '#F9F7FC', surface: '#FFFFFF', surfaceSoft: '#ECE7F6', primary: '#5E5280', primaryHover: '#483E66', textMuted: '#857C99', border: '#E3DDF0', accent: '#B9A8E0', alert: '#C9506B' },
+  },
+  {
+    name: '3D Oscuro',
+    theme: { background: '#141216', surface: '#1F1C22', surfaceSoft: '#2A262E', primary: '#F3D5DD', primaryHover: '#FBE7EC', textMuted: '#A99FA6', border: '#37323C', accent: '#9CC5AE', alert: '#F07A8C' },
   },
 ];
 

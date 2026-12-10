@@ -76,7 +76,7 @@ const HeroCarousel = ({ onExploreClick }) => {
           key={s.id}
           style={{
             ...styles.slideBackground,
-            backgroundImage: `linear-gradient(to right, color-mix(in srgb, var(--color-text-main) 72%, transparent) 0%, color-mix(in srgb, var(--color-text-main) 35%, transparent) 60%, color-mix(in srgb, var(--color-text-main) 10%, transparent) 100%), url(${s.image})`,
+            backgroundImage: `linear-gradient(to right, color-mix(in srgb, var(--color-hero-overlay) 72%, transparent) 0%, color-mix(in srgb, var(--color-hero-overlay) 35%, transparent) 60%, color-mix(in srgb, var(--color-hero-overlay) 10%, transparent) 100%), url(${s.image})`,
             opacity: index === currentSlide ? 1 : 0,
             transform: index === currentSlide ? 'scale(1)' : 'scale(1.04)',
             transition: 'opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -307,7 +307,7 @@ const styles = {
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'var(--color-surface)',
     borderRadius: '2px',
     transition: 'width 0.05s linear'
   },
